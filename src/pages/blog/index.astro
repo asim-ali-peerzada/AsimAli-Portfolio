@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import BackToHome from '../../components/BackToHome';
+import Footer from '../../components/Footer';
 import { buildBreadcrumb } from '../../lib/seo';
 import { withBase } from '../../lib/base';
 
@@ -8,7 +9,7 @@ const canonicalUrl = 'https://asimali.is-a.dev/blog/';
 
 const posts = [
   {
-    href: withBase('/blog/laravel-application-structure'),
+    href: withBase('/blog/laravel-application-structure/'),
     title: 'How I Structure a Laravel Application for Long-Term Maintenance',
     description:
       'Service layers, model discipline, authorization as data, queues, state machines, and query hygiene — the structure that keeps a Laravel codebase workable after year one.',
@@ -36,7 +37,7 @@ const jsonLd = [
   canonicalUrl={canonicalUrl}
   jsonLd={jsonLd}
 >
-  <main id="main-content" class="w-full">
+  <main id="main-content" tabindex="-1" class="w-full outline-none">
     <div class="mx-auto w-full max-w-[860px] px-5 sm:px-8 lg:px-12 pt-24 sm:pt-28 pb-16 flex flex-col">
       <BackToHome />
       <p class="text-[12px] uppercase tracking-[0.14em] text-orange font-semibold mb-4">Writing</p>
@@ -71,4 +72,5 @@ const jsonLd = [
       </section>
     </div>
   </main>
+  <Footer />
 </Layout>

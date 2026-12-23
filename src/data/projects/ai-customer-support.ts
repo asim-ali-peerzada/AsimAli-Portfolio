@@ -1,40 +1,39 @@
-
 export const aiCustomerSupport = {
-  title: "AI Assistant Platform",
+  title: 'AI Assistant Platform',
   badge: 'Personal R&D · Python',
   description:
-    "Omnichannel AI automation system built with FastAPI, combining RAG pipelines, Pinecone vector search, voice AI, and Meta WhatsApp Cloud API workflows.",
-  niche: "Omnichannel AI Automation · RAG · Voice · WhatsApp Cloud API",
+    'Personal R&D AI automation system pairing Laravel and FastAPI with workspace-scoped Pinecone RAG, STT/TTS voice pipelines, signed WhatsApp Cloud API webhooks, and human-agent handoff.',
+  niche: 'AI Automation · Workspace-Scoped RAG · Voice STT/TTS · WhatsApp Cloud API',
   image: '/images/ai-chatbot/ai-cover.webp',
-  tags: ["FastAPI", "RAG Pipeline", "Pinecone Vector DB", "WhatsApp API"],
+  tags: ['Workspace-Scoped RAG', 'Voice STT/TTS', 'WhatsApp Webhooks', 'Human Handoff'],
   coreCapabilities: [
-    'FastAPI',
-    'RAG Pipeline',
-    'Pinecone Vector DB',
-    'WhatsApp API',
+    'Workspace-Scoped RAG',
+    'Voice STT/TTS',
+    'WhatsApp Webhooks',
+    'Human Handoff',
   ],
-  slug: "ai-assistant-platform",
+  slug: 'ai-assistant-platform',
   // Set the real year(s) before publishing, e.g. "2025" or "2025 - 2026".
   // Left blank on purpose: an unverified date on a public CV is worse than none.
   // Repo commit history is a starting point, not the answer - confirm with the user.
-  year: "",
+  year: '',
   overview:
-    "An omnichannel AI customer-engagement and workflow automation platform built as a personal R&D system exploring Python and applied AI architecture. It pairs a React operational dashboard with a FastAPI intelligence service—combining Pinecone vector search (RAG), document ingestion, STT/TTS voice pipelines, and Meta WhatsApp Cloud API webhooks for automated customer support.",
+    'A personal R&D AI customer-engagement and workflow automation platform exploring Python and applied AI architecture. It pairs a Laravel API and React operational dashboard with a FastAPI intelligence service, combining workspace-scoped Pinecone RAG, document ingestion/deletion sync, Deepgram/Whisper-to-ElevenLabs/OpenAI voice pipelines, signed Meta WhatsApp Cloud API webhooks, and human-handoff controls.',
   problem:
-    "Businesses increasingly require AI automation but struggle to securely integrate it with their proprietary data. Implementing intelligent chatbots often leads to disconnected workflows with poor data separation, lacking the proper backend infrastructure to securely manage access control, document processing, and multi-channel customer conversations.",
+    'Connecting large language models to business knowledge bases breaks down quickly when retrieval is not scoped to a single workspace, deleted files linger in vector indexes, and automated replies lack clear handoff thresholds to human operators.',
   solution:
-    "Architected a full-stack platform that securely separates business workspace data while providing advanced conversational AI. The platform leverages a Python/FastAPI microservice for Retrieval-Augmented Generation (RAG) and multimodal processing, governed by a robust Laravel API layer that strictly enforces RBAC, subscription billing, and audit logging. This enables businesses to seamlessly inject proprietary documents into the AI's knowledge base via a high-performance React UI.",
+    'Separated core workspace management, Spatie RBAC, 2FA, and per-business usage metering in Laravel from retrieval and voice compute in a dedicated Python/FastAPI service. Documents sync into workspace-scoped Pinecone namespaces on upload and purge on deletion; inbound WhatsApp webhooks verify X-Hub-Signature-256 headers; and keyword plus confidence thresholds route complex threads to human takeover and back.',
   // Short display values for the case-study header. The long-form `role`
   // paragraph stays for the "What I built" section.
-  roleTitle: "Backend & AI Engineer",
-  platform: "FastAPI Automation & RAG Service",
-  role: "Full-Stack Architect & Lead Engineer. Independently designed and developed the entire system from the ground up, establishing the Laravel API foundation, engineering the FastAPI AI service layer, and building the React frontend. Focus was on scalable product design, ensuring strict role-based access control, seamless cross-service API communication, and high-performance background job processing.",
+  roleTitle: 'Backend & AI Engineer',
+  platform: 'FastAPI Automation & RAG Service',
+  role: 'Independent R&D Engineer. Designed and built the Laravel business API, the Python/FastAPI retrieval and voice service, and the React dashboard, focusing on workspace-scoped Pinecone indexing, signed WhatsApp webhook ingestion, human-handoff state transitions, and daily usage/cost/latency metering.',
   highlights: [
-    "Microservices AI Architecture: Decoupled the application logic by routing core business operations through a Laravel API while delegating heavy LLM tasks and Vector DB (Pinecone) queries to a dedicated FastAPI engine.",
-    "Retrieval-Augmented Generation (RAG): Engineered a document ingestion pipeline where businesses can upload proprietary knowledge, allowing the AI assistant to generate highly accurate, context-aware responses scoped to their own workspace.",
-    "Workspace Data Separation: Implemented strict role-based access controls (RBAC), ensuring secure administration of users, billing, and AI settings across isolated business workspaces.",
-    "Voice & Multimodal Workflows: Integrated advanced speech-to-text (Whisper/Deepgram) and text-to-speech (ElevenLabs/OpenAI) pipelines, facilitating fluid, real-time voice interactions alongside traditional text-based channels.",
-    "Background Processing & Observability: Utilized Laravel queues for heavy data ingestion jobs and integrated observability tools (Telescope, Pulse) to monitor API latency, AI interaction health, and system audits.",
+    'Laravel + FastAPI Service Separation: Routed workspace administration, Spatie RBAC, 2FA, channel connection flows, and conversation inbox state through Laravel while delegating RAG queries and voice synthesis to FastAPI.',
+    'Workspace-Scoped Pinecone RAG: Engineered document ingestion, chunking, embedding, and deletion sync so retrieval stays isolated per business workspace and removed files never surface stale context.',
+    'Voice STT/TTS Pipeline: Chained Deepgram/Whisper speech-to-text, RAG-grounded LLM generation, and ElevenLabs/OpenAI request/response audio synthesis.',
+    'Signed WhatsApp Cloud API Webhooks: Verified inbound Meta WhatsApp webhook payloads via X-Hub-Signature-256 and routed messages into the unified conversation inbox.',
+    'Human-Agent Handoff & Metering: Added keyword and confidence-threshold handoff triggers (takeover, return-to-AI, resolve) alongside per-business daily usage, cost, and latency metering against plan limits.',
   ],
   // Ordered as the pipeline works: what it knows, where the knowledge comes
   // from, how it reaches people, what it actually says, then workspace access.

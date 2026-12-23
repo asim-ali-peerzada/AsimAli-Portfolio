@@ -1,7 +1,18 @@
 ---
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { imageMetadata } from 'astro/assets/utils';
 import Layout from '../../layouts/Layout.astro';
-import ProjectDetailRoot from '../../components/ProjectDetailRoot';
+import BackToHome from '../../components/BackToHome';
+import ContactSection from '../../components/ContactSection';
+import Footer from '../../components/Footer';
+import ProjectCaseStudy from '../../components/ProjectCaseStudy';
+import ProjectNav from '../../components/ProjectNav';
+import Showcase from '../../components/Showcase';
+import { caseStudiesData, type GalleryItem } from '../../data/caseStudies';
 import { getProjectBySlug, getAllProjectSlugs } from '../../data/projects';
+import { gallerySections } from '../../lib/gallery';
+import { siteUrl } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const slugs = getAllProjectSlugs();
@@ -12,32 +23,40 @@ export async function getStaticPaths() {
 }
 
 const { project } = Astro.props;
+const caseStudy = caseStudiesData[project.slug];
 
-/**
- * Keeps the title inside the ~60 char SERP budget. Project titles run long, so
- * drop a trailing "| Asim Ali" suffix rather than letting Google truncate the
- * word that carries the Laravel signal.
- */
-const rawTitle = `${project.title} — Laravel Project by Asim Ali`;
-const pageTitle =
-  rawTitle.length <= 60 ? rawTitle : `${project.title.slice(0, 54).replace(/[\s—&(\/-]+$/, '')} | Asim Ali`;
+/** File on disk behind a public URL, with the deploy base path removed. */
+const publicFile = (url: string) => `./public/${url.slice(import.meta.env.BASE_URL.length)}`;
 
-const overview = project.overview || '';
-const pageDescription = overview
-  ? `${overview.slice(0, 150).replace(/\s+\S*$/, '')}...`
-  : `${project.title}. A Laravel project by Asim Ali.`;
-const heroImage = project.image || 'https://asimali.is-a.dev/opengraph-image.png';
-const canonicalUrl = `https://asimali.is-a.dev/projects/${project.slug}`;
+const gallery: GalleryItem[] = await Promise.all(
+  (project.screenshots ?? []).map(async (src, i) => {
+    const { width, height } = await imageMetadata(await readFile(publicFile(src)), src);
+    return { src, width, height, caption: caseStudy?.captions?.[i] ?? '' };
+  }),
+);
+const sections = gallerySections(gallery, caseStudy?.showcaseGroups);
+const shortTitle = project.title.split(' (')[0].split(': ')[0];
+
+// Search results cut titles at about 60 characters.
+const fullTitle = `${project.title} — Case Study by Asim Ali`;
+const pageTitle = fullTitle.length <= 60 ? fullTitle : `${shortTitle} | Asim Ali`;
+const pageDescription = project.description;
+
+const shareImage = `/images/og/${project.slug}.jpg`;
+const ogImage = existsSync(`./public${shareImage}`) ? `${siteUrl}${shareImage}` : undefined;
+
+// GitHub Pages serves the trailing-slash URL and redirects the other one.
+const canonicalUrl = `${siteUrl}/projects/${project.slug}/`;
+const sourceUrl = project.links?.find((l) => l.href.startsWith('https://github.com/'))?.href;
 
 const projectJsonLd = [
   {
-    "@type": "CreativeWork",
+    "@type": sourceUrl ? "SoftwareSourceCode" : "CreativeWork",
+    ...(sourceUrl && { "codeRepository": sourceUrl, "programmingLanguage": "PHP" }),
     "@id": `${canonicalUrl}#creativework`,
     "url": canonicalUrl,
     "name": project.title,
-    "headline": `${project.title} — ${project.niche}`,
     "description": project.overview || project.niche,
-    "about": "Laravel",
     "creator": { "@id": "https://asimali.is-a.dev/#asim-ali" },
     "keywords": ["Laravel", "PHP", ...(project.tags || [])].join(', ')
   },
@@ -65,10 +84,32 @@ const projectJsonLd = [
 <Layout
   title={pageTitle}
   description={pageDescription}
-  image={heroImage}
+  image={ogImage}
   type="article"
   canonicalUrl={canonicalUrl}
   jsonLd={projectJsonLd}
 >
-  <ProjectDetailRoot project={project} client:load />
+  <main id="main-content" tabindex="-1" class="w-full bg-canvas min-h-screen flex flex-col items-center relative outline-none">
+    <div class="w-full max-w-285 px-5 sm:px-8 pt-24 sm:pt-28 pb-20 flex flex-col">
+      <BackToHome label="Back to projects" href="/#projects" className="mb-10" />
+
+      <ProjectCaseStudy project={project} hero={gallery[0]} sections={sections}>
+        {
+          sections.length > 0 && (
+            <Showcase
+              slot="showcase"
+              client:visible={{ rootMargin: '400px' }}
+              gallery={gallery}
+              sections={sections}
+              title={shortTitle}
+            />
+          )
+        }
+      </ProjectCaseStudy>
+
+      <ProjectNav slug={project.slug} />
+      <ContactSection client:visible={{ rootMargin: '400px' }} />
+    </div>
+  </main>
+  <Footer />
 </Layout>

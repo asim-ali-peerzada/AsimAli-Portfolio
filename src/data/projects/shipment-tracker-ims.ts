@@ -3,16 +3,17 @@ export const shipmentTrackerIms = {
   title: 'Shipment Tracker & IMS',
   badge: 'Production · Enterprise',
   description:
-    'Telecom logistics platform managing shipment lifecycles, inventory, automated email processing, installation workflows, and operational tracking.',
+    'Telecom logistics platform with unattended IMAP email ingestion, message-ID deduplication, item-level inventory tracking, and a guarded nine-state shipment lifecycle.',
   niche:
     'Enterprise-grade inventory and shipment management platform bridging unstructured email notifications with a structured operational web dashboard.',
-  image: '/images/ims/ims-cover.webp',
-  tags: ['IMAP Parsing', 'Queue Jobs', 'Item Tracking', 'Lifecycle States'],
+  image:
+    "/images/ims/v2/control-room.webp",
+  tags: ['IMAP Ingestion', '9-State Lifecycle', 'Item-Level Inventory', 'Message-ID Dedup'],
   coreCapabilities: [
-    'IMAP Parsing',
-    'Queue Jobs',
-    'Item Tracking',
-    'Lifecycle States',
+    'IMAP Ingestion',
+    '9-State Lifecycle',
+    'Item-Level Inventory',
+    'Message-ID Dedup',
   ],
   slug: 'shipment-tracker',
   // Set the real year(s) before publishing, e.g. "2025" or "2025 - 2026".
@@ -20,11 +21,11 @@ export const shipmentTrackerIms = {
   // Repo commit history is a starting point, not the answer - confirm with the user.
   year: "",
   overview:
-    'A telecom supply-chain and logistics platform that replaces manual engineering-order (EO) tracking with unattended IMAP email ingestion and a live operational dashboard. It automatically polls, classifies, and parses vendor EO and shipment emails into structured line items—enforcing a guarded nine-state lifecycle from notice receipt and warehouse verification through field installation and equipment transfers.',
+    "A telecom logistics platform that converts vendor email into structured shipment records and tracks equipment at item level from dispatch through installation.",
   problem:
-    'Logistics and engineering teams were heavily reliant on manual data entry to process shipment updates arriving via email. This fragmented communication led to slow, error-prone record-keeping, creating severe operational blind spots in tracking shipment lifecycles, identifying missing parts, and managing field technician assignments.',
+    "Shipment data was transcribed manually from vendor email, introducing delays and errors. Teams had limited visibility into shipment location, missing parts and equipment custody.",
   solution:
-    'Architected an automated data pipeline that connects directly to an IMAP mailbox to fetch, parse, and classify incoming unstructured email notifications into structured shipment records. The system utilizes background queue processing for reliable data extraction and enforces a multi-step business workflow, allowing administrative teams to track item-level quantities, flag missing equipment, and monitor technician transfers through a centralized, SSO-secured dashboard.',
+    "Built an automated ingestion pipeline that classifies and parses vendor messages in background jobs. Shipments follow a guarded nine-state lifecycle with item-level quantities, exception reporting and recorded transfers.",
   // Short display values for the case-study header. The long-form `role`
   // paragraph stays for the "What I built" section.
   roleTitle: "Backend Engineer",
@@ -41,13 +42,12 @@ export const shipmentTrackerIms = {
   // attach its evidence, take the source documents in, then the automation and
   // access surfaces that feed it.
   screenshots: [
-    '/images/ims-v2/screenshot-rocks (64).webp', // shipments control room
-    '/images/ims-v2/screenshot-rocks (67).webp', // shipment detail
-    '/images/ims-v2/screenshot-rocks (65).webp', // shipment accessory
-    '/images/ims-v2/screenshot-rocks (66).webp', // media upload
-    '/images/ims-v2/screenshot-rocks (63).webp', // upload documents
-    '/images/ims-v2/screenshot-rocks (68).webp', // email automation logs
-    '/images/ims-v2/screenshot-rocks (69).webp', // system settings
-    '/images/ims-v2/screenshot-rocks (70).webp', // technicians
+    '/images/ims/v2/control-room.webp',
+    '/images/ims/v2/email-log.webp',
+    '/images/ims/v2/mailbox-settings.webp',
+    '/images/ims/v2/shipment.webp',
+    '/images/ims/v2/missing-parts.webp',
+    '/images/ims/v2/technicians.webp',
+    '/images/ims/v2/upload.webp',
   ],
 };

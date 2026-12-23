@@ -1,7 +1,40 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import HomeRoot from '../components/HomeRoot';
+import LeftPortraitCard, { MobileIdentityBar } from '../components/LeftPortraitCard';
+import HeroContent from '../components/HeroContent';
+import Projects from '../components/Projects';
+import Experience from '../components/Experience';
+import EngineeringImpact from '../components/EngineeringImpact';
+import TechStack from '../components/TechStack';
+import ContactSection from '../components/ContactSection';
+import Footer from '../components/Footer';
 ---
-<Layout title="Asim Ali — PHP Laravel Developer & Backend Engineer">
-  <HomeRoot client:load />
+
+<Layout title="Asim Ali | Backend Engineer (PHP, Laravel & Systems Architecture)">
+  {/* Everything renders to static HTML. Only the contact form ships JavaScript,
+      and only once it is close to the viewport. */}
+  <main id="main-content" tabindex="-1" class="w-full bg-canvas min-h-screen flex flex-col items-center relative outline-none">
+    <div class="w-full max-w-325 px-4 sm:px-8 pt-18 sm:pt-22 pb-20 flex flex-col lg:flex-row items-center lg:items-start gap-8 lg:gap-12 xl:gap-16 relative">
+      <aside class="hidden lg:block lg:w-80 xl:w-84 shrink-0 lg:sticky lg:top-20 z-20">
+        <LeftPortraitCard />
+      </aside>
+
+      {/* `@container` lets the grids inside respond to this column's width. */}
+      <div class="@container flex-1 w-full max-w-205 flex flex-col items-start min-w-0">
+        {/* Phones get a compact identity strip, so the heading and buttons stay
+            above the fold. */}
+        <div class="w-full lg:hidden mb-6">
+          <MobileIdentityBar />
+        </div>
+
+        <HeroContent />
+        <Projects />
+        <Experience />
+        <EngineeringImpact />
+        <TechStack />
+        <ContactSection client:visible={{ rootMargin: '400px' }} />
+      </div>
+    </div>
+  </main>
+  <Footer />
 </Layout>

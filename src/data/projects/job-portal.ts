@@ -1,18 +1,19 @@
 export const jobPortal = {
-  title: 'Job Portal — Recruitment & Onboarding',
-  badge: 'Enterprise · Laravel',
+  title: 'Recruitment & Onboarding Portal',
+  badge: 'Internal · Enterprise',
   description:
-    'Enterprise recruitment platform covering job publishing, candidate applications, document-heavy onboarding and employee administration — with SSO identity sync and a live analytics dashboard.',
+    "Enterprise recruitment platform covering job publishing, a six-stage applicant pipeline, document onboarding, hiring analytics and SSO integration.",
   niche: 'Recruitment & HR · Document Onboarding · SSO Identity Sync',
-  image: '/images/job-portal/861_1x_shots_so.png',
-  tags: ['SSO Sync', 'Document Onboarding', 'Application Pipeline', 'Geo Analytics'],
+  image:
+    "/images/job-portal/v2/analytics.webp",
+  tags: ['HMAC SSO Sync', '6-State Pipeline', 'Document Onboarding', 'Cached Geo Analytics'],
   // Full list shown as "Core capabilities" on the case-study header. `tags`
   // above is the short set used on the home-page project card.
   coreCapabilities: [
-    'SSO Sync',
+    'HMAC SSO Sync',
+    '6-State Pipeline',
     'Document Onboarding',
-    'Application Pipeline',
-    'Geo Analytics',
+    'Cached Geo Analytics',
   ],
   slug: 'job-portal',
   // Set the real year(s) before publishing, e.g. "2025" or "2025 - 2026".
@@ -20,11 +21,11 @@ export const jobPortal = {
   // Repo commit history is a starting point, not the answer - confirm with the user.
   year: "",
   overview:
-    'An enterprise recruitment platform covering the full hiring pipeline: job posting and publishing, candidate applications with resume handling, document-heavy employee onboarding, and the administration of the people and records behind it. Identity runs through an external AuthCenter with signed, bidirectional user sync, and the admin dashboard turns tracked activity into visit, conversion and geography reporting.',
+    "An enterprise recruitment and onboarding platform covering job publishing, applicant tracking, compliance documentation and hiring analytics, integrated with centralized single sign-on.",
   problem:
-    'A recruitment operation has two audiences — candidates who need to find and apply for a role, and a back office that has to publish jobs, review applicants and collect a document-heavy set of certifications, policies and forms before someone can start. Spread across a job board, an inbox and a folder of PDFs, there is no single record of where a candidate stands or which new hire is cleared to work.',
+    "Applications, résumés and compliance documents were distributed across a job board, email and file storage. Recruiters lacked a single record of candidate status and employment readiness.",
   solution:
-    'The system is a Laravel monolith with Blade and Tailwind on the front and an external AuthCenter for identity. Applications move through a six-state pipeline with queued notifications; documents, certifications and policy acknowledgments are tracked per user and per job with an audit trail; and an onboarding percentage computes completion from the documents actually assigned and acknowledged. A scheduled command closes expired postings, and the dashboard derives its charts from session-deduplicated visits resolved through cached geolocation.',
+    "Consolidated recruitment into a unified candidate record spanning application stage, assigned documents and policy acknowledgements. Scheduled jobs close expired positions, and analytics report applicant demand and conversion.",
   // Short display values for the case-study header. The long-form `role`
   // paragraph stays for the "What I built" section.
   roleTitle: "Full-Stack Developer",
@@ -43,13 +44,10 @@ export const jobPortal = {
   // to onboarding first, then the recruiter console, then the analytics built
   // on top of the tracked activity.
   screenshots: [
-    '/images/job-portal/screenshot-rocks (86).webp', // candidate job board
-    '/images/job-portal/screenshot-rocks (87).webp', // job detail
-    '/images/job-portal/screenshot-rocks (88).webp', // candidate dashboard — applied jobs
-    '/images/job-portal/screenshot-rocks (89).webp', // my documents / onboarding
-    '/images/job-portal/screenshot-rocks (90).webp', // admin dashboard
-    '/images/job-portal/screenshot-rocks (91).webp', // manage jobs
-    '/images/job-portal/screenshot-rocks (92).webp', // document library
-    '/images/job-portal/screenshot-rocks (93).webp', // job portal analytics
+    '/images/job-portal/v2/analytics.webp',
+    '/images/job-portal/v2/candidates.webp',
+    '/images/job-portal/v2/manage-jobs.webp',
+    '/images/job-portal/v2/dashboard.webp',
+    '/images/job-portal/v2/jobs.webp',
   ],
 };

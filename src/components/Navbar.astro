@@ -1,0 +1,106 @@
+---
+import { Briefcase, Cpu, FolderGit2, House, Mail, Zap } from 'lucide-react';
+import { withBase } from '@/lib/base';
+
+/**
+ * Section links are absolute ("/#projects"), not bare fragments, so they work
+ * from project and blog pages too. "Home" carries no hash, so "/" lands at the
+ * very top.
+ */
+const navItems = [
+  { id: 'hero', label: 'Home', href: '/', icon: House },
+  { id: 'projects', label: 'Projects', href: '/#projects', icon: FolderGit2 },
+  { id: 'experience', label: 'Experience', href: '/#experience', icon: Briefcase },
+  { id: 'impact', label: 'Achievements', href: '/#impact', icon: Zap },
+  { id: 'tech-stack', label: 'Tech Stack', shortLabel: 'Stack', href: '/#tech-stack', icon: Cpu },
+  { id: 'contact-form-section', label: 'Contact', href: '/#contact-form-section', icon: Mail },
+];
+
+const strip = (p: string) => p.replace(/\/$/, '') || '/';
+const path = strip(Astro.url.pathname);
+const isHome = path === strip(withBase('/'));
+const isProject = path.startsWith(withBase('/projects'));
+
+const isActive = (id: string) => (isHome ? id === 'hero' : isProject && id === 'projects');
+---
+
+<nav
+  id="site-nav"
+  aria-label="Primary navigation"
+  data-home={isHome ? '' : undefined}
+  class="nav-anim fixed top-[max(0.75rem,env(safe-area-inset-top))] sm:top-4 left-1/2 -translate-x-1/2 z-50 flex h-11.5 items-center gap-0.5 md:gap-1 rounded-full px-1.5 md:px-2 max-w-[calc(100vw-16px)] shadow-2xl border border-white/16 bg-canvas/90 backdrop-blur-lg"
+>
+  {
+    navItems.map(({ id, label, shortLabel, href, icon: Icon }) => (
+      <a
+        href={withBase(href)}
+        data-section={id}
+        aria-label={label}
+        aria-current={isActive(id) ? 'true' : undefined}
+        class="group relative flex h-9.5 min-w-9.5 md:h-8.5 md:min-w-0 md:px-3.5 items-center justify-center rounded-full text-white/65 transition-colors duration-200 hover:text-white hover:bg-white/6 active:scale-95 aria-[current]:bg-white/12 aria-[current]:text-white"
+      >
+        {/* Icons on phones, text from md up */}
+        <Icon
+          size={16}
+          strokeWidth={1.9}
+          aria-hidden="true"
+          className="md:hidden shrink-0 group-aria-[current]:text-orange"
+        />
+        <span class="hidden md:inline font-inter text-[13px] font-medium whitespace-nowrap">
+          {shortLabel ?? label}
+        </span>
+        <span
+          aria-hidden="true"
+          class="hidden max-md:group-aria-[current]:block absolute bottom-1 w-1 h-1 rounded-full bg-orange"
+        />
+      </a>
+    ))
+  }
+</nav>
+
+<script>
+  // Scroll-spy, home page only. Everything else about the nav is plain links:
+  // same-page hashes scroll natively (smoothness comes from global.css).
+  const nav = document.querySelector<HTMLElement>('#site-nav[data-home]');
+  if (nav) {
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('a[data-section]')];
+    const sections = links.map((a) => document.getElementById(a.dataset.section!));
+
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const root = document.documentElement;
+      // At the very bottom the last section wins even if it is shorter than
+      // the viewport and never reaches the marker line.
+      const atBottom = window.innerHeight + window.scrollY >= root.scrollHeight - 48;
+      let current = 0;
+      sections.forEach((el, i) => {
+        if (el && el.getBoundingClientRect().top <= 200) current = i;
+      });
+      if (atBottom) current = links.length - 1;
+      links.forEach((a, i) => {
+        if (i === current) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+    update();
+
+    // "Home" on the home page should scroll up, not reload.
+    links[0].addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      window.scrollTo({ top: 0 });
+      history.replaceState(null, '', links[0].href);
+    });
+  }
+</script>

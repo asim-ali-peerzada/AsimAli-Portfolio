@@ -3,18 +3,19 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: 'Poppins', 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Poppins', sans-serif;
-  --font-inter: 'Inter', sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  /* --ff-* are the self-hosted families declared in astro.config.mjs. */
+  --font-sans: var(--ff-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--ff-poppins), sans-serif;
+  --font-inter: var(--ff-inter), sans-serif;
+  --font-mono: var(--ff-mono), ui-monospace, monospace;
 
   --color-canvas: #151312;
   --color-ink: #FFFFFF;
   --color-muted: #998F8F;
-  --color-dim: #6A6B6E;
+  --color-dim: #8A8585;
   --color-ghost: #333333;
   --color-orange: #F46C38;
-  --color-cta: #E26032;
+  --color-cta: #C84718;
   --color-lime: #C5FF41;
   --color-surface-nav: rgba(255, 255, 255, 0.03);
   --color-surface-tooltip: rgba(255, 255, 255, 0.1);
@@ -28,10 +29,10 @@
   --canvas: #151312;
   --ink: #FFFFFF;
   --muted: #998F8F;
-  --dim: #6A6B6E;
+  --dim: #8A8585;
   --ghost: #333333;
   --orange: #F46C38;
-  --cta: #E26032;
+  --cta: #C84718;
   --lime: #C5FF41;
 }
 
@@ -79,6 +80,10 @@ img {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .entrance-anim,
   .nav-anim {
     animation: none;
@@ -88,7 +93,7 @@ img {
 body {
   background-color: #151312;
   color: #FFFFFF;
-  font-family: 'Poppins', 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family: var(--ff-poppins), ui-sans-serif, system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -100,7 +105,12 @@ body {
 }
 
 .text-ghost {
-  color: rgba(182, 180, 189, 0.2);
+  color: rgba(255, 255, 255, 0.45);
+}
+
+:focus-visible {
+  outline: 2px solid #F46C38;
+  outline-offset: 2px;
 }
 
 .link-row {

@@ -40,3 +40,8 @@ src/components/.astro/
 # migration documentation
 DOMAIN_MIGRATION_BLUEPRINT.md
 PR_DESCRIPTION.md
+
+# local page-measuring helpers; anything in public/ would be published
+public/probe*.html
+public/shot-*.html
+.review-shots/

@@ -4,6 +4,8 @@ import { closeoutPackageSystem as rawCloseoutPackageSystem } from './closeout-pa
 import { enterpriseSso as rawEnterpriseSso } from './enterprise-sso';
 import { genealogy as rawGenealogy } from './genealogy';
 import { jobPortal as rawJobPortal } from './job-portal';
+import { outreachTelemetrySaas as rawOutreachTelemetrySaas } from './outreach-telemetry-saas';
+import { pinpoint as rawPinpoint } from './pinpoint';
 import { samsungMigration as rawSamsungMigration } from './samsung';
 import { shipmentTrackerIms as rawShipmentTrackerIms } from './shipment-tracker-ims';
 import { zametrix as rawZametrix } from './zametrix';
@@ -22,6 +24,8 @@ export interface Project {
   niche: string;
   /** Always a resolved public path — `normalizeProject` rewrites imported assets. */
   image: string;
+  /** Landscape crop (560×350) for the home-page list. */
+  thumb?: string;
   tags?: string[];
   coreCapabilities?: string[];
   /** Blank hides the slot on the card. */
@@ -34,6 +38,8 @@ export interface Project {
   role?: string;
   highlights?: string[];
   screenshots?: string[];
+  /** Public links — source, package, docs. Private client work has none. */
+  links?: { label: string; href: string }[];
 }
 
 import { withBase } from '@/lib/base';
@@ -47,6 +53,7 @@ function resolveImage(img: unknown): string {
 function normalizeProject(p: Record<string, unknown>): Project {
   const normalized = { ...p } as unknown as Project;
   if (normalized.image) normalized.image = resolveImage(normalized.image);
+  if (normalized.thumb) normalized.thumb = resolveImage(normalized.thumb);
   if (normalized.screenshots && Array.isArray(normalized.screenshots)) {
     normalized.screenshots = normalized.screenshots.map((s) => resolveImage(s));
   }
@@ -59,20 +66,31 @@ const closeoutPackageSystem = normalizeProject(rawCloseoutPackageSystem);
 const enterpriseSso = normalizeProject(rawEnterpriseSso);
 const genealogy = normalizeProject(rawGenealogy);
 const jobPortal = normalizeProject(rawJobPortal);
+const outreachTelemetrySaas = normalizeProject(rawOutreachTelemetrySaas);
+const pinpoint = normalizeProject(rawPinpoint);
 const samsungMigration = normalizeProject(rawSamsungMigration);
 const shipmentTrackerIms = normalizeProject(rawShipmentTrackerIms);
 const zametrix = normalizeProject(rawZametrix);
 
+/** How many projects lead the home page with a thumbnail; the rest are listed below them. */
+export const FEATURED_COUNT = 6;
+
+/**
+ * Ordered for a hiring reader: the strongest production and client systems
+ * first, then the open-source package, then the rest.
+ */
 export const projects: Project[] = [
   closeoutPackageSystem,
+  outreachTelemetrySaas,
   enterpriseSso,
   ccms,
-  jobPortal,
+  pinpoint,
   genealogy,
-  aiCustomerSupport,
-  zametrix,
-  shipmentTrackerIms,
   samsungMigration,
+  shipmentTrackerIms,
+  jobPortal,
+  zametrix,
+  aiCustomerSupport,
 ];
 
 export function getProjectBySlug(slug: string) {

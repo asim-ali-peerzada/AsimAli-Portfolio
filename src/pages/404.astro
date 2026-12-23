@@ -1,6 +1,34 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { withBase } from '../lib/base';
+import { projects } from '../data/projects';
 ---
-<Layout title="404 - Page Not Found">
-  <meta http-equiv="refresh" content="0;url=/">
+
+<Layout title="Page not found | Asim Ali" description="This page does not exist." noindex>
+  <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-[820px] min-h-screen px-5 sm:px-8 pt-28 sm:pt-36 pb-20 outline-none">
+    <h1 class="text-[40px] sm:text-[72px] font-bold text-white leading-[100%] font-display">
+      PAGE <br /><span class="text-ghost">NOT FOUND</span>
+    </h1>
+    <p class="mt-6 max-w-[560px] text-[16px] leading-[160%] text-muted font-inter">
+      The link may be old, or the address may have a typo. These pages are here:
+    </p>
+    <ul class="mt-8 rounded-2xl border border-white/8 bg-white/[0.015] divide-y divide-white/8 overflow-hidden">
+      {
+        [
+          { href: '/', label: 'Home' },
+          ...projects.slice(0, 3).map((p) => ({ href: `/projects/${p.slug}/`, label: p.title })),
+          { href: '/blog/', label: 'Blog' },
+        ].map((link) => (
+          <li>
+            <a
+              href={withBase(link.href)}
+              class="block px-5 py-3.5 text-[15.5px] font-medium text-white transition-colors hover:bg-white/[0.04] hover:text-orange font-display"
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </main>
 </Layout>

@@ -1,51 +1,73 @@
+interface SkillGroup {
+  id: string;
+  category: string;
+  skills: string[];
+}
+
 /**
- * Skills are stored as arrays rather than a dot-separated string so each one
- * renders as its own chip. A run of "PHP · Laravel · OOP" reads as a single
- * undifferentiated line; separated chips make each skill individually legible
- * and scannable.
- *
- * Every pill here is present in at least one shipped repository. Generic
- * baseline terms (HTML, CSS, OOP, SOLID) are deliberately excluded — they are
- * assumed for a backend role and dilute the list.
+ * Core daily production stack elevated subtly so recruiters lock onto
+ * primary hiring keywords within 3 seconds. Core items lead their rows.
  */
-const skillGroups = [
+const CORE_SKILLS = new Set([
+  'PHP',
+  'Laravel',
+  'MySQL',
+  'MongoDB',
+  'Redis',
+  'OAuth 2.0 / SSO',
+  'RBAC & Graph ABAC',
+  'TypeScript',
+  'React',
+]);
+
+/**
+ * Every pill below is verified in shipped repositories or client production work.
+ * Generic baseline concepts (HTML, CSS, OOP, SOLID) and low-signal tools
+ * (Postman, Bootstrap) are excluded.
+ */
+const skillGroups: SkillGroup[] = [
   {
-    category: 'Back-End',
+    id: 'tech-cat-backend',
+    category: 'Backend',
     skills: [
       'PHP',
       'Laravel',
+      'REST APIs',
+      'Queues & Horizon',
+      'Eloquent ORM',
+      'Modular Monoliths',
       'Python',
       'FastAPI',
-      'REST APIs',
-      'Eloquent ORM',
-      'Queues & Horizon',
-      'Modular Monoliths',
     ],
   },
   {
+    id: 'tech-cat-database',
     category: 'Database & Performance',
     skills: [
       'MySQL',
+      'MongoDB',
       'Redis',
-      'Pinecone Vector DB',
-      'Query Optimization',
       'Chunked Batch Processing',
+      'Query Optimization',
+      'Pinecone Vector DB',
       'N+1 Remediation',
     ],
   },
   {
+    id: 'tech-cat-security',
     category: 'Security & Access Control',
     skills: [
       'OAuth 2.0 / SSO',
+      'RBAC & Graph ABAC',
       'PKCE (S256)',
       'JWT (RS256)',
       'TOTP 2FA',
       'HMAC-SHA256',
-      'RBAC & Graph ABAC',
-      'Gates & Policies',
+      'Laravel Sanctum',
     ],
   },
   {
+    id: 'tech-cat-integrations',
     category: 'AI & Integrations',
     skills: [
       'RAG Pipelines',
@@ -59,27 +81,30 @@ const skillGroups = [
     ],
   },
   {
+    id: 'tech-cat-devops',
     category: 'Tools & DevOps',
     skills: [
       'Git & GitHub',
       'GitHub Actions (CI/CD)',
+      'Browsershot (Chromium)',
       'PHPUnit / Pest',
-      'Laravel Telescope',
-      'Headless Chromium (Browsershot)',
+      'Playwright',
+      'PHPStan / Larastan',
+      'Docker (Sail)',
       'Linux',
-      'Postman',
     ],
   },
   {
-    category: 'Front-End',
+    id: 'tech-cat-frontend',
+    category: 'Frontend',
     skills: [
-      'JavaScript',
       'TypeScript',
       'React',
+      'Next.js',
       'Inertia.js',
+      'JavaScript',
       'Laravel Blade',
       'Tailwind CSS',
-      'Bootstrap',
     ],
   },
 ];
@@ -95,27 +120,41 @@ const TechStack = () => {
         <span className="text-ghost">STACK</span>
       </h2>
 
-      {/* Squared-off container — rounded-lg reads as a panel without the
-          pill-like softness of rounded-2xl. */}
-      <div className="w-full flex flex-col mt-8 sm:mt-12 rounded-lg border border-white/10 bg-white/3 divide-y divide-white/7">
+      {/* Matches the dark ledger surface of Projects' archive panel.
+          Uses @xl container breakpoint so both 768px tablets and desktop
+          viewports render cleanly side-by-side with 1-line category labels. */}
+      <div className="w-full flex flex-col mt-9 sm:mt-12 rounded-2xl border border-white/12 bg-white/[0.015] divide-y divide-white/8">
         {skillGroups.map((group) => (
           <div
-            key={group.category}
-            className="flex flex-col lg:flex-row lg:gap-6 px-4 sm:px-5 py-4 sm:py-4.5 min-w-0"
+            key={group.id}
+            className="flex flex-col @xl:flex-row @xl:gap-6 px-4 sm:px-5 py-4 sm:py-4.5 min-w-0"
           >
-            <h3 className="text-[14px] font-semibold text-orange leading-[120%] font-display shrink-0 sm:w-47.5 lg:w-42">
+            <h3
+              id={group.id}
+              className="text-[13.5px] font-semibold text-orange leading-[130%] font-inter shrink-0 @xl:w-48 @xl:pt-1"
+            >
               {group.category}
             </h3>
 
-            <ul className="flex flex-wrap gap-1.5 mt-2.5 lg:mt-0 min-w-0">
-              {group.skills.map((skill) => (
-                <li
-                  key={skill}
-                  className="max-w-full rounded-md border border-white/10 bg-white/5 px-2 py-0.75 text-[12px] sm:text-[12.5px] font-medium leading-[130%] text-white/85 font-display"
-                >
-                  {skill}
-                </li>
-              ))}
+            <ul
+              aria-labelledby={group.id}
+              className="flex flex-wrap gap-1.5 mt-2.5 @xl:mt-0 min-w-0"
+            >
+              {group.skills.map((skill) => {
+                const isCore = CORE_SKILLS.has(skill);
+                return (
+                  <li
+                    key={skill}
+                    className={`inline-flex items-center justify-center max-w-full min-h-7 rounded-md border px-2.5 py-1 text-[12px] sm:text-[12.5px] leading-none font-inter ${
+                      isCore
+                        ? 'border-white/22 bg-white/[0.09] text-white font-semibold'
+                        : 'border-white/10 bg-white/[0.04] text-white/85 font-medium'
+                    }`}
+                  >
+                    {skill}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))}

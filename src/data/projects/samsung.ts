@@ -12,10 +12,11 @@ export const samsungMigration = {
   title: 'Samsung Network Migration & Diagrams',
   badge: 'Production · Enterprise',
   description:
-    'Internal telecom tooling that extracts structured data from Samsung circuit paths, assigns router and VDU ports, and renders the result as a printable network topology.',
+    'Internal telecom tooling parsing Samsung circuit paths, auto-assigning router and VDU ports, and rendering printable network topologies.',
   niche:
     'Telecom infrastructure tooling for 4G to 5G small-cell migration — circuit-path extraction, port assignment, and network diagramming.',
-  image: '/images/samsung/samsung-cover.webp',
+  image:
+    "/images/samsung/v2/network-diagram.webp",
   tags: ['Regex Extraction', 'Port Auto-Mapping', 'Virtualized Grid', 'Hardware Print Bridge'],
   coreCapabilities: [
     'Regex Extraction',
@@ -29,11 +30,11 @@ export const samsungMigration = {
   // Repo commit history is a starting point, not the answer - confirm with the user.
   year: "",
   overview:
-    'An internal production tool for network engineers migrating Samsung small-cell infrastructure from 4G to 5G. Field teams upload a port file as Excel; the system parses the circuit paths it contains, extracts the structured fields engineers would otherwise key in by hand, assigns router and VDU ports, and renders the result as a live topology diagram that can be exported or printed as physical equipment labels.',
+    "An internal engineering platform supporting 4G-to-5G small-cell migration. It converts circuit-path spreadsheets into validated port assignments and printable network diagrams.",
   problem:
-    'Circuit paths arrive as long, undocumented strings in several inconsistent formats, and migrating a site meant mapping hundreds of them to physical router ports by hand. The mapping was slow, error-prone, and left no record of which fields were derived rather than entered — so a mistake in the spreadsheet was indistinguishable from a deliberate value until it reached the field.',
+    "Circuit paths were supplied in several inconsistent text formats and mapped manually to router ports. Data-entry errors were indistinguishable from valid values until field deployment.",
   solution:
-    'A Laravel API with a config-driven, priority-ordered regex extraction engine that scores its own confidence and logs patterns it cannot yet parse, so new variants are added as configuration rather than code. Extracted values cascade into a 48-field network record through three port-mapping services, and every auto-set field records its source, timestamp and user in a JSON column. A virtualized React grid makes the resulting 42-column record set editable in the browser, and the same data renders as a colour-coded topology diagram that exports to PDF and Excel or prints as labels.',
+    "Implemented a rule-based extraction engine that scores confidence and populates a 48-field network record. Engineers review and correct the results in an editable grid, which also drives the topology diagram.",
   // Short display values for the case-study header. The long-form `role`
   // paragraph stays for the "What I built" section.
   roleTitle: "Backend & Full-Stack Engineer",
@@ -50,10 +51,9 @@ export const samsungMigration = {
   // Read in the order the work happens: open a project, read what extraction
   // produced, correct it on the assignment grid, then render and print.
   screenshots: [
-    '/images/samsung/screenshot-rocks (71).webp', // projects dashboard
-    '/images/samsung/screenshot-rocks (72).webp', // parsed port records
-    '/images/samsung/screenshot-rocks (73).webp', // extracted fields
-    '/images/samsung/screenshot-rocks (74).webp', // port assignment grid
-    '/images/samsung/screenshot-rocks (75).webp', // live topology
+    '/images/samsung/v2/network-diagram.webp',
+    '/images/samsung/v2/projects.webp',
+    '/images/samsung/v2/parsed-records.webp',
+    '/images/samsung/v2/port-assignment.webp',
   ],
 };

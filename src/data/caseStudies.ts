@@ -9,6 +9,9 @@
 export interface GalleryItem {
   src: string;
   caption: string;
+  /** Intrinsic size, read from the file at build time so the page never shifts. */
+  width: number;
+  height: number;
 }
 
 export interface ShowcaseGroup {
@@ -19,27 +22,29 @@ export interface ShowcaseGroup {
 
 export interface EngineeringCaseStudy {
   headlineSplit: [string, string];
-  tagline: string;
+  tagline?: string;
   descriptor?: string;
   liveUrl?: string;
-  problem: string;
-  systemSummary: string;
-  roleIntro: string;
-  roleBullets: { label: string; text: string }[];
-  capabilities: { num: string; title: string; desc: string; icon?: string }[];
+  /** Fallbacks — `problem` and `solution` on the project win when present. */
+  problem?: string;
+  systemSummary?: string;
+  roleIntro?: string;
   /**
-   * Opt-in to the richer case-study presentation: capability cards, a grouped
-   * screenshot showcase with window chrome, and monospace tag pills. Projects
-   * without it keep the plain list + stacked gallery.
+   * How one request moves through the system, in order. Stands in for the
+   * opening screenshot where the client's screens can't be shown.
    */
-  layout?: 'default' | 'showcase';
+  flow?: { title: string; steps: { label: string; detail: string }[] };
+  /** One line under the opening figure, e.g. why there are no screenshots. */
+  note?: string;
+  roleBullets: { label: string; text: string }[];
+  capabilities: { num: string; title: string; desc: string }[];
   /**
    * Captions parallel to `project.screenshots`, by index. The image paths
    * already live on the project; restating them here only created a second
    * place to keep in sync.
    */
   captions?: string[];
-  /** Groups shown as pill tabs above the showcase. */
+  /** Named screenshot sections, in page order. */
   showcaseGroups?: ShowcaseGroup[];
 }
 
@@ -57,105 +62,72 @@ const caseStudiesData: Record<string, EngineeringCaseStudy> = {
       "Full Stack Developer: worked across the domain modules, the rendering pipeline and the policy layer that governs what each role can see.",
     roleBullets: [
       {
-        label: "Scalable close-out PDF generation",
-        text: "Reworked PDF generation for 300+ image packages — ~6× the previous 45–50 baseline, no hard photo cap. Replaced browser-driven page breaks with server-side budgeting in PHP: an 880px content box, four photos and twelve site details per page, thirty picture categories per page, checklist rows tiered by label length — so the renderer knows what page N holds before Chromium starts. That budget exposed a real integrity bug: page count was an unsignedTinyInteger, so a 1,000-photo package silently overflowed past 255 pages. Rendering is isolated on a supervisor capped at 2 processes and 512 MB, photos normalise to a 1200px JPEG that never upscales, and a decode failure falls back to the original file rather than failing a customer deliverable.",
+        label: "Deterministic PDF rendering for 300+ photo packages",
+        text: "Replaced browser-driven page breaks, which limited packages to around 50 images, with server-side pagination. Rendering runs on an isolated queue with a dedicated memory limit.",
       },
       {
-        label: "Reliable bulk media uploads",
-        text: "Field batches run to hundreds of photos over cellular, and one monolithic request can’t survive a tunnel, a signal drop or a mid-batch navigation. So I built the four-phase protocol — initiate, chunk, finalize, abort — rather than assume a library covered those failure modes. Authentication is a stateless HMAC-SHA256 token (no session row can half-authenticate an upload). Duplicate chunks are idempotent, out-of-order arrival is tolerated through zero-padded filenames, finalization is row-locked, and a full disk returns 507 rather than a stack trace. Failed processing keeps its chunks so the retry can succeed.",
+        label: "Fault-tolerant media uploads",
+        text: "Designed a chunked upload protocol with idempotent, order-independent chunks and row-locked completion. Failed processing preserves the received chunks for retry.",
       },
       {
-        label: "Customer-approved change orders",
-        text: "Managers propose scope changes, but a customer should not have to create an account to approve one. Change orders are delivered to explicitly listed recipients through a signed token route, so the customer can review and decide without signing in. Decision tokens are minted at delivery time and never stored, so a leaked link cannot be replayed against a decision that has already been recorded.",
+        label: "Scope of Work video sharing",
+        text: "Built video upload, transcoding and link-based sharing within Scope of Work reports, allowing external viewers to watch site footage without an account. Access is validated on every request, so revocation takes effect immediately.",
       },
       {
-        label: "Template-driven packages",
-        text: "Document structure is configuration, not code. Templates define per-stage sections, picture categories carrying a required count and a required flag, and checklist items that may request an explanation or permit N/A. That structure is instantiated per project, and when a template changes underneath an in-progress draft a drift service reconciles it \u2014 raising a conflict only where a picture bucket has shrunk below what has already been uploaded, and otherwise syncing new categories and checklist items into the live package.",
+        label: "Media-based issue resolution",
+        text: "Implemented threaded construction issues with photo and video attachments, keeping field evidence and decisions on a single auditable record.",
       },
       {
-        label: "Project-scoped authorization",
-        text: "Four roles see the same objects at different lifecycle stages, so authorization was a design problem rather than a CRUD one: each ability resolves role, relationship scope and workflow state together. An open customer feedback round is the customer's private draft \u2014 staff see nothing at all, not even image counts, so nobody can watch a customer compose a review. I then wrote a 48-case adversarial probe from the domain rules before reading my own implementation; it caught boundary issues in role, scope, and feedback ownership, which I corrected before release.",
+        label: "Change-order approval by signed link",
+        text: "Enabled customers to review and approve change orders without an account through signed, single-decision links issued per recipient.",
       },
       {
-        label: "Reliable customer communication",
-        text: "A duplicate close-out document damages a client relationship permanently, so delivery is guarded four independent ways rather than one: atomic conditional status transitions, delayed jobs that snapshot the schedule they were dispatched with, an attachment policy re-evaluated at delivery so a link scheduled for next week is freshly signed instead of expiring in the queue, and idempotency keys sized to fit the column exactly. Email templates are configurable per type, and a suppressed send is retained as an audit record rather than silently dropped.",
+        label: "Configurable templates with live migration",
+        text: "Modelled sections, photo requirements and checklists as configuration. Active packages adopt template updates automatically and raise a conflict only where existing photos exceed new limits.",
+      },
+      {
+        label: "Role, project and stage authorization",
+        text: "Implemented a policy layer covering four roles across projects and workflow stages, validated with 48 test cases derived from business rules before release.",
+      },
+      {
+        label: "Governed customer email delivery",
+        text: "Built an outbox with idempotency keys, delivery-time revalidation and a complete audit log to prevent duplicate customer communication.",
       },
     ],
     capabilities: [
       {
         num: "01",
-        title: "Three-stage field operations",
-        icon: "Layers",
-        desc: "Pre-Construction, Construction and Post-Completion workflows driving telecom site documentation from first capture to sign-off.",
+        title: "Three-stage field workflow",
+        desc: "Pre-construction, construction and post-completion documentation.",
       },
-      {
-        num: "02",
-        title: "Field media and library management",
-        icon: "Images",
-        desc: "Capture, organise, review, replace and reuse project photos and their metadata, with GPS/EXIF validation and configurable per-category limits.",
-      },
-      {
-        num: "03",
-        title: "Template builder",
-        icon: "LayoutTemplate",
-        desc: "Configure close-out templates, their picture categories and reusable category presets, and the documentation requirements that decide how field submissions become a deliverable.",
-      },
-      {
-        num: "04",
-        title: "Automated close-out packages",
-        icon: "FileCheck2",
-        desc: "Branded Verizon-format PDF packages generated from submitted field documentation, with revision management and approval controls.",
-      },
-      {
-        num: "05",
-        title: "Change-order management",
-        icon: "FileDiff",
-        desc: "Create and submit change orders, request customer approval, and collect the decision through a signed link.",
-      },
-      {
-        num: "06",
-        title: "Technician location tracking",
-        icon: "MapPin",
-        desc: "Field-technician location visibility for operational coordination, with idle detection and stale-ping pruning.",
-      },
-      {
-        num: "07",
-        title: "Customer email management",
-        icon: "Mail",
-        desc: "Authorised managers and administrators send customer email manually, manage per-type templates, and track delivery activity through an audit log.",
-      },
-      {
-        num: "08",
-        title: "Customer review portal",
-        icon: "MessagesSquare",
-        desc: "Customer-facing access to package documentation, review workflows and threaded feedback, granted per project.",
-      },
-      {
-        num: "09",
-        title: "SOW and project administration",
-        icon: "FolderTree",
-        desc: "Statements of Work with annotated images, market-scoped projects, dashboards, and role-based access across the portfolio.",
-      },
+      { num: "02", title: "Media library", desc: "Tagging, GPS and EXIF validation, and per-category limits." },
+      { num: "03", title: "Template builder", desc: "Reusable sections, photo categories and checklists." },
+      { num: "04", title: "Revision control", desc: "A ledger of every approval, discard and draft." },
+      { num: "05", title: "Technician location", desc: "Live crew visibility with idle detection." },
+      { num: "06", title: "Customer review portal", desc: "Project-scoped package status and feedback." },
     ],
-    layout: "showcase",
     captions: [
-      "Portfolio health at a glance — in-progress, fully approved and needing review counts, plus the project-health gauge, past-due markers and an attention queue. Counters are aggregated server-side rather than issued as one query per tile.",
-      "Every site across the portfolio with status, progress, close-out package count and assigned crew, filterable by status, market, package stage and sort order.",
-      "A close-out template is configuration, not code: per-stage sections, picture categories with required counts, and checklist items that may request an explanation or permit N/A. Field teams assemble against this structure instead of a fixed document.",
-      "Customer and engineer hierarchy, per-role media quotas, outbound email configuration and market management — the controls that scope the whole platform.",
-      "All close-out packages generated for one site, each an independent revision that can be opened, submitted or deleted without touching the others.",
-      "The centre of the product: stage timeline, document collections, site photo, site information, and an attention queue surfacing unresolved construction issues.",
-      "Phase completion across pre-construction, construction and post-completion, alongside the revision ledger recording every approval, discard and draft for audit.",
-      "Post-completion site photography with per-image annotations, captured under the phase that produced it.",
-      "Statements of work moving through draft, awaiting-review, published and archived, with revision counts on each.",
-      "Drawing boxes, arrows and labels directly over a site photograph so the note points at the hardware it refers to rather than describing it in prose.",
-      "Reusable field media with per-item processing and tagging state, quota tracking and duplicate suppression.",
-      "Construction issues logged by type with assignee, target date and resolution state, each carrying an internal or customer-facing visibility flag.",
-      "Section-level comment threads against a package, each moving through pending, acknowledged and resolved, with attachments.",
-      "The customer-facing view, granted per project: package status, their own review queue and project progress without exposing internal notes.",
-      "Change orders grouped by job with line items, billed versus absorbed totals, and draft / sent / approved state recorded against a sent-at timestamp.",
-      "Delivery as a governed queue rather than a side effect: send now, schedule, cancel, resend and retry, with suppressed sends retained as audit rows.",
-      "Assigned crew with elapsed timers plotted against the site, and technician contact details for operational coordination.",
+      "Operations overview with project health, approval status and items requiring attention.",
+      "Site portfolio with status, progress, package count and assigned crew, filterable by market and stage.",
+      "Close-out template configuration: sections, required photo counts and checklist items.",
+      "Platform administration for customers, engineers, storage limits, email and markets.",
+      "Independent package revisions generated for a single site.",
+      "Package workspace with stage timeline, documents, site details and open issues.",
+      "Stage completion alongside the revision ledger of approvals, discards and drafts.",
+      "Post-completion photography with per-image annotations.",
+      "Scope-of-work reports across draft, review and published states.",
+      "On-image annotation for precise equipment references.",
+      "Media library with tagging, storage quotas and duplicate detection.",
+      "Construction issues with ownership, due dates and visibility controls.",
+      "Section-level review comments tracked through to resolution.",
+      "Customer portal with package status and review queue, isolated from internal notes.",
+      "Change orders by job with line items, totals and recorded customer decisions.",
+      "Customer email management with scheduling, cancellation, retry and a full delivery log.",
+      "Crew tracking with activity timers, map position and contact details.",
+      "Walkthrough videos attached to a scope-of-work report, with sharing status.",
+      "Share controls for enabling, revoking and replacing a public video link.",
+      "Recipient view of a shared video, with no login and no project data exposed.",
+      "Issue record with photo and video evidence alongside the discussion thread.",
     ],
     // Index 0 is deliberately absent: it is already the hero image above, so
     // listing it here would render the same screenshot twice.
@@ -163,6 +135,7 @@ const caseStudiesData: Record<string, EngineeringCaseStudy> = {
       { label: "Platform", items: [1, 2, 3] },
       { label: "Close-out packages", items: [4, 5, 6, 7] },
       { label: "Scope of work", items: [8, 9, 10] },
+      { label: "Scope of Work: video sharing", items: [17, 18, 19, 20] },
       { label: "Collaboration", items: [11, 12, 13] },
       { label: "Commercial & delivery", items: [14, 15, 16] },
     ],
@@ -172,7 +145,6 @@ const caseStudiesData: Record<string, EngineeringCaseStudy> = {
     tagline:
       "Enterprise CRM for a hierarchical sales organization, combining territory-scoped access, approval-driven sales pipelines, revenue-target allocation, and quote-to-email workflows.",
     descriptor: "Multi-Tier CRM · Sales Automation · Enterprise Operations",
-    liveUrl: "https://solucomp.com/ccms",
     problem:
       "A multi-level sales organization (Rep → Manager → Director → VP → President → CFO → CEO) relied on spreadsheets for client tracking, lacked reliable territory-scoped access to client records, routed leads manually, and had no enforced mechanism for allocating revenue targets through the reporting hierarchy without risk of over-allocation.",
     systemSummary:
@@ -181,88 +153,58 @@ const caseStudiesData: Record<string, EngineeringCaseStudy> = {
       "Led backend architecture across authorization, territory management, target allocation, integrations, and document workflows.",
     roleBullets: [
       {
-        label: "Hierarchical RBAC & Set-Diff Territory Propagation",
-        text: "Engineered TerritoryPropagationService and TerritoryAccessService across a 7-tier sales hierarchy (Profile::getDescendantIds BFS traversal with cycle protection) — granting company, state, and city access down reporting subtrees and executing transactional set-diff cascade revocations when a manager's territory changes.",
+        label: "Hierarchical territory access control",
+        text: "Implemented company, state and city permissions that propagate through the reporting structure. Revocation cascades across the full subtree within a single transaction.",
       },
       {
-        label: "Cascade Budget & Revenue Target Engine",
-        text: "Built CompanyTargetService and UserTargetService to allocate global and regional revenue buckets down the org chart without double-counting redistributions, enforcing consumed-budget deletion guards, bottom-up subtree cascade deletes, and TargetObserver audit trails.",
+        label: "Revenue target allocation engine",
+        text: "Developed target distribution across seven reporting levels with double-allocation prevention, protection for consumed budgets and a complete audit trail.",
       },
       {
-        label: "Race-Free Quote-to-Order & PDF Pipeline",
-        text: "Designed a two-stage manager approval workflow (PipelinePolicy, SalesQuotePolicy) that converts multi-line sales quotes into orders, acquires a Cache::lock atomic mutex for year-aware sequential quote numbering, renders Dompdf A4 documents, and emails ZIP-batched attachments (>5 PDFs) via DB-configured SMTP.",
+        label: "Quote-to-order workflow",
+        text: "Built two-stage quote approval with lock-protected sequential numbering, automated PDF generation and email delivery, eliminating duplicate quote numbers under concurrent use.",
       },
       {
-        label: "20K+ Row Bulk Import & Quarantine Pipeline",
-        text: "Built CompanyContactController::importRecords using FastExcel with 1,000-row chunked inserts and in-memory company/contact pre-fetch caches to eliminate per-row N+1 queries — normalizing US phones, inferring missing states from a 200+ area-code map, and quarantining incomplete rows behind a global Eloquent scope.",
-      }
+        label: "High-volume contact import",
+        text: "Engineered a chunked pipeline for 20,000+ row spreadsheets with phone normalization, state inference from area codes and a review queue for incomplete records.",
+      },
     ],
     capabilities: [
       {
         num: "01",
-        title: "Territory-Scoped Access",
-        icon: "MapPin",
-        desc: "Granular company/state/city grants that aggregate up the reporting hierarchy and revoke from the entire subtree inside one transaction.",
+        title: "Pipeline approvals",
+        desc: "Deals route to the current direct manager, resolved at runtime.",
       },
-      {
-        num: "02",
-        title: "Target Allocation Engine",
-        icon: "Layers",
-        desc: "Cascade revenue-target allocation (global → regions → users) with double-spend prevention, downline protection, and consumed-target deletion guards.",
-      },
+      { num: "02", title: "Document delivery", desc: "Branded PDF generation with automatic ZIP batching." },
       {
         num: "03",
-        title: "Quote → PDF → Email",
-        icon: "FileCheck2",
-        desc: "Two-stage approval, race-free sequential quote numbering under a cache lock, branded Dompdf generation, and ZIP-batched emailing.",
-      },
-      {
-        num: "04",
-        title: "Hierarchy-Driven Authorization",
-        icon: "FolderTree",
-        desc: "Cycle-safe, depth-capped recursive org tree powering query scopes, policies, and per-role pipeline visibility — reorganizations take effect instantly.",
-      },
-      {
-        num: "05",
-        title: "SSO & User Synchronization",
-        icon: "ShieldCheck",
-        desc: "Token-exchange SSO plus bidirectional HMAC-SHA256 user provisioning with AuthCenter, retried via queued jobs with backoff.",
-      },
-      {
-        num: "06",
-        title: "High-Volume Bulk Import",
-        icon: "Images",
-        desc: "Chunked bulk inserts with pre-fetch caches, phone normalization, US state inference, and a follow-up duplicate-resolution flow.",
+        title: "Directory synchronization",
+        desc: "Signed user updates between the CRM and the SSO platform.",
       },
     ],
-    layout: "showcase",
     captions: [
-      "The landing view is the pipeline, not a menu: quoted pipeline amount, approval count and non-response count sit side by side, with quarterly velocity and a yearly sales trend underneath.",
-      "Every quote starts here - a register of TR numbers, project names, ISO PO references and submission state, with create and import on the same screen.",
-      "Each quotation is allocated across owners and tracked through its pipeline status, so a stalled deal is visible on the row instead of inferred later.",
-      "Generated Sales is scoped by sales person and department over a date range, with each row carrying its own approved-on date - so what counted as closed is per-row evidence, not an assumption.",
-      "Opportunity value, quoted pipeline volume and approval state, with sales compared across periods and a monthly pipeline summary below.",
-      "Targets are allocated per user with quota, total target, achieved and who created it - the allocation engine exposed as a table you can audit.",
-      "Allocation cascades down a hierarchy - corporate to sales manager to each rep - and the diagram shows what each level hands down before anything is committed.",
-      "The same structure rendered as the org itself, which is what authorization reads: a user's reach is the subtree they sit in.",
-      "User's Profile is a directory of people, not accounts: each row carries the role, the client companies joined and the companies they are permitted to see. Access is a per-user property you can read at a glance.",
-      "Territory Rules are the mechanism behind that scoping. A rule is a three-level path - Company, then States, then Cities - so a rep's reach is declared as data, editable per user, instead of being implied by their role.",
-      "Contacts carry their main territory and territory manager on the row, so ownership is never guessed from a name.",
-      "Contact import maps each column of the uploaded file to a database field before a single row is written, and the irreversible-action confirmation makes the operator check the mapping rather than trust it. This is the step that stops a bad spreadsheet from becoming bad data.",
-      "Companies are onboarded by invitation, with New Request, In Process, Rejected and Invitation Sent as separate queues - a rejected company is a state you can see, not a silence.",
-      "The company list carries messaging inline, so a conversation about an account stays attached to it.",
-      "Follow-ups split into Upcoming and Past with the customer's type, full name, email and phone on each row - the reminder and the record are the same screen.",
-      "Calls, SMS, Teams and WhatsApp are logged per contact with the delivery outcome - Call Connected, SMS Delivered, Teams Replied.",
-      "Action items carry title, description, assignee and status, with a board and a done view over the same records.",
-      "One rep's profile: consumption goal, assigned manager, territory and their history - goal and performance on the same screen.",
-      "The activity log records what each user did, which module, the query issued, the IP and the device - an audit trail you can read rather than reconstruct.",
+      "Executive dashboard with quarterly revenue, annual trend and organization size.",
+      "Reporting hierarchy that governs permissions, approvals and data visibility.",
+      "Revenue target distribution from company level through each reporting tier.",
+      "Manager view of team targets, achievement and remaining allocation.",
+      "Generated sales, open pipeline and pending approvals compared across representatives.",
+      "Sales pipeline with deal value, ownership and approval status.",
+      "Approved sales reporting with filters and export.",
+      "Quote register with two-stage approval status.",
+      "Territory rules defined by company, state and city.",
+      "Client organization chart identifying decision makers and stakeholders.",
+      "Contact management with bulk import and export.",
+      "Contact record with complete interaction history.",
+      "Sales representative dashboard with scheduled follow-ups and pending actions.",
+      "Follow-up schedule with client contact details.",
+      "Team action items with ownership, due dates and status.",
+      "Automatically recorded call and email activity.",
     ],
     showcaseGroups: [
-      { label: "Pipeline & quotes", items: [1, 2, 3, 4] },
-      { label: "Targets & hierarchy", items: [5, 6, 7] },
-      { label: "Territory & accounts", items: [9, 8, 10, 11, 12, 13] },
-      { label: "Follow-up & communication", items: [14, 15, 16] },
-      { label: "Users & access", items: [18, 17] },
+      { label: "Targets and hierarchy", items: [1, 2, 3, 4] },
+      { label: "Pipeline and quotes", items: [5, 6, 7] },
+      { label: "Accounts and territories", items: [8, 9, 10, 11] },
+      { label: "Sales representative workspace", items: [12, 13, 14, 15] },
     ],
   },
   "enterprise-single-sign-on": {
@@ -279,72 +221,47 @@ const caseStudiesData: Record<string, EngineeringCaseStudy> = {
       "Security Architect & Full-Stack Lead: Designed cryptographic token lifecycles, zero-trust access control, and real-time monitoring governance.",
     roleBullets: [
       {
-        label: "Custom OAuth 2.0 + PKCE & RS256 JWT Engine",
-        text: "Built a protocol-level authorization server (OAuth2Controller, JwtService) without third-party OAuth server packages — implementing 10-minute cache-held authorization codes with PKCE (S256) verification, asymmetric RS256 JWT signing, SHA-256 hashed refresh token rotation, and instant logout via a MySQL JTI blacklist (CheckJwtBlacklist).",
+        label: "Custom OAuth 2.0 authorization server",
+        text: "Implemented the authorization-code flow with PKCE, ten-minute code expiry, RS256-signed access tokens and hashed, rotating refresh tokens, without a third-party OAuth server package.",
       },
       {
-        label: "TOTP Two-Factor Auth & Account Hardening",
-        text: "Implemented Google Authenticator 2FA (TwoFactorAuthService) with QR SVG provisioning, encrypted secret storage, system-wide 2FA enforcement toggles, progressive failed-attempt lockouts (AuthAttemptService, locked_until), and signed-URL email verification.",
+        label: "Multi-factor authentication and lockout policy",
+        text: "Integrated TOTP authentication with encrypted secrets, organization-wide enforcement and progressive lockouts after repeated failed attempts.",
       },
       {
-        label: "Cross-App Provisioning & Approval Workflows",
-        text: "Designed AccessRequestController and AccessAdminController to gate per-domain membership across 7 internal applications — automatically granting parent/sub-domain permissions on approval, propagating HMAC-SHA256 signed user updates (PropagateUserUpdateToDomains), and tracking two-way activation webhooks (external_active_status).",
+        label: "Approval-based access provisioning",
+        text: "Designed a request and approval workflow that grants application-level permissions and synchronizes each decision through signed updates with status confirmation.",
       },
       {
-        label: "Memory-Bounded Telecom Site Excel Ingestion",
-        text: "Engineered ProcessSiteExcelJob and ProcessHubExcelJob to ingest 200-column telecom site spreadsheets — pre-converting Excel to CSV with frozen formulas, staging rows in batches, upserting on site_name with per-row error capture, and driving adaptive frontend polling via observer-invalidated cache keys.",
-      }
+        label: "Large-scale site data import",
+        text: "Built a batched pipeline for 200-column telecom spreadsheets with stable memory usage, upsert handling and row-level error reporting.",
+      },
     ],
     capabilities: [
       {
         num: "01",
-        title: "Centralized Identity Hub",
-        icon: "Layers",
-        desc: "Single-source-of-truth authentication serving independent web applications and services.",
+        title: "Token revocation",
+        desc: "Immediate session invalidation through token blacklisting.",
       },
       {
         num: "02",
-        title: "Zero-Trust 2FA Security",
-        icon: "ShieldCheck",
-        desc: "Google Authenticator TOTP implementation with secure recovery workflows and rate limiting.",
+        title: "User synchronization",
+        desc: "HMAC-signed account updates across connected applications.",
       },
-      {
-        num: "03",
-        title: "Cross-Domain Token Sync",
-        icon: "FolderTree",
-        desc: "Cryptographically signed JWT sessions with instant revocation and cross-app token validation.",
-      },
-      {
-        num: "04",
-        title: "Approval-Based Access",
-        icon: "FileCheck2",
-        desc: "Self-service domain access request pipeline with admin moderation and audit logging.",
-      },
-      {
-        num: "05",
-        title: "Bulk Data Processing",
-        icon: "Images",
-        desc: "Queue-driven Excel ingestion engine processing thousands of site records in the background.",
-      },
-          {
-        num: "06",
-        title: 'Rate Limiting & Brute-Force Lockouts',
-        icon: 'ShieldCheck',
-        desc: 'Progressive failed-attempt lockouts, 2FA enforcement toggles, and signed-URL email verification gate token issuance and account access.',
-      },
-],
-    layout: "showcase",
+      { num: "03", title: "Email verification", desc: "Signed-link verification before access is granted." },
+    ],
     captions: [
-      "The entry point: choose one of the connected enterprise applications and the hub tells you whether you already have access or need to request it.",
-      "The control plane — registered users, inactive admins, active applications, live session count and a recent-activity feed in one view.",
-      "Pending access requests with the recipient admin, the requested scope, and approve or deny on the row; a partially granted request stays restricted rather than being widened silently.",
-      "The application registry: every connected application with its detail view, its own entry point, and per-application configuration.",
-      "Where the access model actually lives — two-factor authentication as a system-wide control, and a per-user, per-application Grant or Revoke decision.",
+      "Unified application launcher available after a single authentication.",
+      "Per-user, per-application access management.",
+      "Access request queue with administrator approval.",
+      "Administration dashboard with user, session and application activity.",
+      "Registry of applications connected to the identity platform.",
+      "Telecom site access application with background import monitoring.",
     ],
     showcaseGroups: [
-      { label: "Access requests", items: [2] },
-      { label: "Applications & settings", items: [3, 4] },
-      { label: "Analytics", items: [1] },
+      { label: "Access control", items: [1, 2] },
+      { label: "Administration", items: [3, 4] },
+      { label: "Connected application", items: [5] },
     ],
   },
   "genealogy-saas-platform": {
@@ -360,77 +277,50 @@ const caseStudiesData: Record<string, EngineeringCaseStudy> = {
       "Lead Backend Developer: Architected collaborative family-graph and archival schemas, OCR extraction pipelines, and live collaborative graph traversal.",
     roleBullets: [
       {
-        label: "BFS Graph-Aware ABAC Authorization",
-        text: "Engineered a pure-function permission evaluator (FamilyAccessMatrix) backed by breadth-first graph traversal (GraphContextService) — resolving 5 collaborator roles against a user's exact ancestor/descendant/spouse position in the family tree to compute scoped branch edit rights without per-node DB queries.",
+        label: "Graph-based authorization",
+        text: "Developed a five-role access model that resolves editable branches through a single breadth-first traversal, eliminating per-person permission queries.",
       },
       {
-        label: "Multi-Archive Search & Idempotent OCR Pipeline",
-        text: "Built UnifiedSearchService to query local records, the US National Archives (NaraClient), and OpenArchClient in parallel — feeding retrieved documents into an idempotent OcrOrchestrationService (Tesseract OCR + Google Gemini AiExtractionService) that extracts structured person/relationship entities with page-level deduplication.",
+        label: "Federated archive search and OCR",
+        text: "Integrated local records, the US National Archives and OpenArch into a parallel search. Tesseract OCR and Google Gemini extract people and relationships from scanned documents.",
       },
       {
-        label: "Multi-Signal Identity Matching & GEDCOM Engine",
-        text: "Implemented MatchingService and SimilarityEngine using weighted statistical scoring across normalized names, dates, locations, and gender to power a claim-and-approve profile linking workflow, paired with queued GEDCOM import/export (GedcomImportService) and fingerprint-based duplicate detection.",
+        label: "Weighted record matching",
+        text: "Implemented match scoring across names, dates, places and gender, with a claim-and-approval step before any profiles are linked.",
       },
       {
-        label: "Gateway-Agnostic Billing & Real-Time Chat Service",
-        text: "Designed a PaymentGatewayInterface abstraction unifying Stripe (Laravel Cashier) and PayPal subscription lifecycles, storage quotas, and webhook synchronization, alongside a dedicated Pusher-backed chat-service handling 1-on-1/group messaging and support tickets via an internal API proxy.",
-      }
+        label: "Subscription billing and communication",
+        text: "Unified Stripe and PayPal behind a common billing interface covering plans, storage limits and webhooks, supported by a real-time messaging and support service.",
+      },
     ],
     capabilities: [
-      {
-        num: "01",
-        title: "Graph-Aware ABAC & Branch Isolation",
-        icon: "FolderTree",
-        desc: "Five-tier attribute-based access control that resolves each user's editable branch scope by breadth-first traversal of the family graph.",
-      },
+      { num: "01", title: "GEDCOM import and export", desc: "Queued processing with duplicate detection." },
       {
         num: "02",
-        title: "OCR Record Extraction",
-        icon: "FileDiff",
-        desc: "Automated image-to-text pipeline parsing historical death certificates, census logs, and deeds.",
+        title: "Administration panel",
+        desc: "Users, plans, moderation, help content and campaigns.",
       },
-      {
-        num: "03",
-        title: "Intelligent Entity Matching",
-        icon: "Layers",
-        desc: "Fuzzy-matching algorithms correlating discovered archives with existing tree nodes.",
-      },
-      {
-        num: "04",
-        title: "Real-Time Collaborative Trees",
-        icon: "MessagesSquare",
-        desc: "Pusher-powered live editing allowing multiple family members to explore and update records.",
-      },
-      {
-        num: "05",
-        title: "Archival API Connectors",
-        icon: "LayoutTemplate",
-        desc: "Direct integrations with public archives (NARA, OpenArch) for automated source verification.",
-      },
-          {
-        num: "06",
-        title: 'GEDCOM Import & Export Pipelines',
-        icon: 'FolderTree',
-        desc: 'Queued GEDCOM ingestion and export with fingerprint-based duplicate detection and claim-and-approve profile linking.',
-      },
-],
-    layout: "showcase",
+      { num: "03", title: "Collaborative editing", desc: "Shared trees with branch-level permissions." },
+    ],
     captions: [
-      "The public entry point: one promise, one search box, and the two ways in - start your own tree, or find an existing one to connect to.",
-      "A new account has no tree yet, so the empty state says exactly that and offers the upload path instead of rendering a blank canvas.",
-      "Once populated, the dashboard carries the scale - total families, people tracked, birthdays today - then surfaces the lineages with the least coverage and the lost-lineage search that fills them.",
-      "The tree renders from the graph itself: parent and child links drawn as connectors, every node typed, and the whole subtree navigable rather than paginated.",
-      "Life Journey turns recorded places into a route - destination count and date range across the top, the chronology down the side, and each entry pinned on the map.",
-      "Matching returns ranked candidates, not a verdict: records found, repositories searched, the birth window they fall in, and a stated match quality you are free to disagree with.",
-      "Accepting a candidate keeps its provenance - archive, archive organisation, record ID - and the scanned pages stay one click away, so a claim is never just a name sitting in a tree.",
-      "GEDCOM import and export in the standard 5.5.1 format, so records move in and out and this platform is not the only way to read them.",
-      "The album is scoped to a family tree and metered against a vault quota, with photos, video and documents as first-class members alongside the people.",
-      "Access is four declared tiers - Viewer through Super User - defined by what each may add and how far up the generations they may edit, with the trees they can see selected at invite time.",
+      "Member dashboard with family trees, people tracked and recent additions.",
+      "Interactive five-generation family tree with timeline and zoom controls.",
+      "Geographic life journey visualized on an interactive globe.",
+      "Person profile with life timeline and family relationships.",
+      "Archive search results with timeline distribution and match quality.",
+      "Archive record with source details, scanned pages and text extraction.",
+      "Collaborator management with four permission tiers.",
+      "GEDCOM import and export for data portability.",
+      "Administration dashboard with user, subscription and storage metrics.",
+      "User management with approval state, engagement and trial status.",
+      "Consolidated subscription management for Stripe and PayPal.",
+      "Release management with subscriber notifications.",
     ],
     showcaseGroups: [
-      { label: "From sign-up to a populated tree", items: [1, 2, 3] },
-      { label: "Finding people and proving them", items: [4, 5, 6] },
-      { label: "Memories, import & shared access", items: [7, 8, 9] },
+      { label: "Family tree", items: [1, 2, 3] },
+      { label: "Archive search and matching", items: [4, 5] },
+      { label: "Collaboration and import", items: [6, 7] },
+      { label: "Administration", items: [8, 9, 10, 11] },
     ],
   },
   zametrix: {
@@ -446,71 +336,39 @@ const caseStudiesData: Record<string, EngineeringCaseStudy> = {
       "Full-Stack Architect: Engineered the REST API layer, Spatie RBAC governance, market analytics algorithms, and React frontend.",
     roleBullets: [
       {
-        label: "17-Table Multi-Snapshot Aggregation Engine",
-        text: "Built ReportSubmissionService and LocationIntelligenceService to ingest field-agent block surveys across 17 normalized snapshot tables — computing mode-based statistical aggregates for market velocity, demand, supply, and rental yield across property categories.",
+        label: "Market intelligence aggregation",
+        text: "Modelled field surveys as snapshots across 17 related tables and aggregated them into demand, supply, market velocity and rental-yield indicators by property type.",
       },
       {
-        label: "Weighted Decision-Intelligence & Comparison Scoring",
-        text: "Engineered ComparisonIntelligenceService to evaluate up to 4 locations side-by-side — combining infrastructure matrices, amenity weights, and price trends into a 0–100 composite investment score with confidence ratings and human-readable recommendation signals.",
+        label: "Weighted location scoring",
+        text: "Developed side-by-side comparison of up to four locations, combining infrastructure, amenities and price trends into a 0–100 score with a confidence rating.",
       },
       {
-        label: "4-Role Moderation & OTP Partner Governance",
-        text: "Implemented role-gated workflows across Admin, Partner, Field Agent, and Public tiers — featuring email OTP verification and admin approval gates for territory partners, client-side draft auto-sync for field surveys, and PulseModerationController verification queues.",
+        label: "Multi-role moderation workflow",
+        text: "Implemented separate workflows for administrators, partners, agents and visitors, with one-time-code verification, auto-saved drafts and mandatory review before publication.",
       },
       {
-        label: "Tag-Aware Cache Invalidation & Investor Dossiers",
-        text: "Built SupportCache with event-driven cache busting across location/block mutations (automatically adapting between tagged caching and key-based database fallbacks) and engineered an automated Dompdf investor dossier generator for property comparisons.",
-      }
+        label: "Targeted cache invalidation and reporting",
+        text: "Built dependency-based cache invalidation compatible with stores that lack tag support, along with downloadable PDF comparison reports.",
+      },
     ],
     capabilities: [
       {
         num: "01",
-        title: "4-Role Governance Workflow",
-        icon: "ShieldCheck",
-        desc: "Structured pipeline (Admin, Partner, Agent, Public) enforcing strict data verification.",
+        title: "Lead management",
+        desc: "Enquiry assignment, status tracking and interaction history.",
       },
       {
         num: "02",
-        title: "Market Pulse & Price Snapshots",
-        icon: "Layers",
-        desc: "Analytics engine calculating price trends, infrastructure scoring, and area valuation indexes.",
+        title: "Partner onboarding",
+        desc: "Email verification followed by administrator approval.",
       },
-      {
-        num: "03",
-        title: "Property Comparison Engine",
-        icon: "FileDiff",
-        desc: "Side-by-side geospatial and feature comparison across housing societies and phases.",
-      },
-      {
-        num: "04",
-        title: "Lead Routing & CRM",
-        icon: "MessagesSquare",
-        desc: "Integrated inquiry tracking routing investor leads directly to verified territory partners.",
-      },
-      {
-        num: "05",
-        title: "Automated PDF Dossiers",
-        icon: "FileCheck2",
-        desc: "High-fidelity dynamic investment report generation for clients and institutional buyers.",
-      },
-          {
-        num: "06",
-        title: 'Excel Portfolio Bulk Import',
-        icon: 'LayoutTemplate',
-        desc: 'Bulk import of whole society portfolios from Excel or CSV, with verification queues and moderation before downstream reads.',
-      },
-],
-    layout: "showcase",
+      { num: "03", title: "Bulk import", desc: "Housing society data from Excel or CSV with verification." },
+    ],
     captions: [
-      "The field agent's home view: location context, market pulse and the infrastructure audit for the property currently in view, gathered into one report instead of scattered across screens.",
-      "Compare Properties puts two societies side by side - block, price, possession and infrastructure metrics in the same column order, so a difference is a column and not a judgement call.",
-      "Report Audit is what an agent submits: market pulse values, society intelligence, nearby landmarks, developer and legal profile, and property financials, all keyed to the agent's verified identity.",
-      "Intelligence Reports is the review surface - every submitted report with its location, status and author, and the option to generate an insight for a sheet.",
-      "The Moderation Control Center is where unverified data stops: each item sits in a confirmed, approved, rejected or pending state, and nothing downstream reads it until it leaves the queue.",
-      "Society Management, with bulk import from Excel or CSV for onboarding a whole portfolio without hand-entering it.",
-      "Builders & Developers ties properties back to the developer, so the comparison engine can reason about a builder rather than an address.",
-      "Lead/Command Center moves an investment enquiry through new, contacted and warm, so routing is a state change rather than a spreadsheet.",
-      "User Management separates roles and keeps invitation state visible per row.",
+      "Location intelligence report with price trend, demand indicators and overall score.",
+      "Comparison of four locations across key metrics, with a recommendation.",
+      "Complete location report covering price history, infrastructure, legal status and nearby amenities.",
     ],
     showcaseGroups: [
       { label: "Market intelligence", items: [1, 2] },
@@ -530,145 +388,103 @@ const caseStudiesData: Record<string, EngineeringCaseStudy> = {
       "Backend Systems Architect: Engineered automated IMAP ingestion, 7-stage finite state machines, and operational dashboards.",
     roleBullets: [
       {
-        label: "Unattended IMAP Ingestion & Dual Layout Parsers",
-        text: "Built FetchVerizonEmailsJob (cache-locked 1-minute polling, message_id deduplication, raw .eml archival) and two resilient parsers — VerizonEmailParser (MIME boundary decoding, 30+ header and 15+ line-item column aliases) and WordHtmlParser (encoding normalization and junk-row filtering).",
+        label: "Automated vendor email ingestion",
+        text: "Engineered an IMAP pipeline that polls every minute, deduplicates by message ID and normalizes more than 30 header and 15 line-item column variations into structured records.",
       },
       {
-        label: "Guarded Lifecycle State Machine & Conflict Resolution",
-        text: "Designed a rank-ordered shipment lifecycle (Notice Received → In Transit → Received by GC → Missing Parts / At Warehouse → Installed / Transferred / Inside Company Van) enforced by ShipmentObserver and Form Requests, with locked_for_automation guards so background IMAP syncs never clobber manual user overrides.",
+        label: "Guarded nine-state shipment lifecycle",
+        text: "Implemented controlled state transitions from notice to installation. Manual corrections are locked against subsequent automated updates.",
       },
       {
-        label: "Out-of-Sequence Orphan, Split & Ledger Reconciliation",
-        text: "Handled real-world telecom logistics edge cases in EmailAutomationService — creating flagged orphan stubs when shipment notices arrive before Engineering Orders (EOs), splitting records on new tracking numbers, and tracking 10 per-line quantity buckets (requested, shipped, received, installed, missing, transferred).",
+        label: "Out-of-order event handling",
+        text: "Designed placeholder records for shipment notices received before their parent order, with automatic reconciliation when the order arrives.",
       },
       {
-        label: "Session-Safe SSE Real-Time Notifications & Media Gallery",
-        text: "Built a Server-Sent Events (EventSource) notification stream in AdminNotificationController that explicitly releases PHP session locks before streaming (preventing FPM worker deadlocks), paired with a cursor-paginated proof-media gallery and encrypted runtime IMAP configuration.",
-      }
+        label: "Real-time notifications",
+        text: "Implemented server-sent updates that release the session lock early, preventing long-lived connections from blocking concurrent requests.",
+      },
     ],
     capabilities: [
-      {
-        num: "01",
-        title: "IMAP Automated Ingestion",
-        icon: "Mail",
-        desc: "Direct mailbox connector fetching and extracting structured parts data from supplier emails.",
-      },
-      {
-        num: "02",
-        title: "State-Machine Lifecycle",
-        icon: "Layers",
-        desc: "7-stage finite state workflow tracking equipment from transit to installation and van transfers.",
-      },
-      {
-        num: "03",
-        title: "Item-Level Inventory Ledger",
-        icon: "FileCheck2",
-        desc: "Granular parts tracking monitoring quantities, serials, missing items, and technician usage.",
-      },
-      {
-        num: "04",
-        title: "Asynchronous Queue Pipelines",
-        icon: "LayoutTemplate",
-        desc: "Background workers handling heavy parsing and extraction without UI latency.",
-      },
-      {
-        num: "05",
-        title: "SSO & Governance Auditing",
-        icon: "ShieldCheck",
-        desc: "External Single Sign-On integration with full mutation history and anomaly alerts.",
-      },
-          {
-        num: "06",
-        title: 'Proof Media Gallery & Cursor Pagination',
-        icon: 'Images',
-        desc: 'Cursor-paginated proof-media gallery attached to shipment events, with FIFO thumbnail delivery and encrypted runtime IMAP configuration.',
-      },
-],
-    layout: "showcase",
+      { num: "01", title: "Item-level inventory", desc: "Ten quantity states tracked per line item." },
+      { num: "02", title: "Delivery evidence", desc: "Photos and documents attached to each shipment." },
+      { num: "03", title: "Failure alerting", desc: "Notifications for email processing errors." },
+    ],
     captions: [
-      "The control room answers the four questions that matter at a glance - total shipments, on route, needing attention, overdue - then lists what is active underneath. The snapshot refreshes, so the counters are never stale.",
-      "A shipment resolves to an EO number with its routing legs, terms and the product it carries. Received quantity sits beside expected quantity and is correctable, and the correction is recorded rather than the row rewritten.",
-      "The accessory drawer holds the full record - shipment type, shipment and delivery numbers, delivery location, installation date - above a line-item table of expected against received quantity.",
-      "Evidence attaches to the shipment itself: media, images, documents and voice clips drop into the same drawer, so a disputed delivery has its paperwork sitting next to it.",
-      "Inbound documents arrive as a Word or HTML export from the source system. Progress is visible and cancellable, and the file is optionally attached to a record with a reminder date.",
-      "Every automated email is logged with delivered, delayed, opened and unopened counts, filterable by message, channel, sender and type, and exportable - a send that quietly failed cannot hide behind an inbox.",
-      "SMTP credentials and the inbound email webhook are configured together, with a test send, so the ingestion path is proven before it is trusted.",
-      "Users are managed as technicians, with per-row actions - user profile, reset password, export, delete - each behind its own confirmation.",
+      "Operations dashboard with shipment volume, transit status and exceptions.",
+      "Email automation log with processing status, attempts and retry controls.",
+      "Mailbox configuration and approved vendor list.",
+      "Shipment record generated from a vendor email, including routing and line items.",
+      "Missing-parts report comparing shipped and received quantities.",
+      "Technician directory for equipment assignment.",
+      "Manual document intake for shipments received outside the email workflow.",
     ],
     showcaseGroups: [
-      { label: "The shipment record", items: [1, 2, 3] },
-      { label: "Getting data in", items: [4, 5, 6] },
-      { label: "Access", items: [7] },
+      { label: "Email automation", items: [1, 2] },
+      { label: "Shipment tracking", items: [3, 4] },
+      { label: "Administration and intake", items: [5, 6] },
     ],
   },
   "ai-assistant-platform": {
-    headlineSplit: ["OMNICHANNEL AI", "ASSISTANT PLATFORM"],
+    headlineSplit: ["AI ASSISTANT", "AUTOMATION PLATFORM"],
     tagline:
-      "Enterprise SaaS platform unifying conversational AI, Retrieval-Augmented Generation (RAG), multimodal processing, and omnichannel business automation.",
-    descriptor: "AI Orchestration · Python/FastAPI Microservice · Vector RAG",
+      "Personal R&D system pairing Laravel and FastAPI for workspace-scoped Pinecone RAG, request/response voice pipelines, signed Meta WhatsApp Cloud API webhooks, and human-agent handoff.",
+    descriptor: "Personal R&D · Laravel + FastAPI · Workspace-Scoped Vector RAG",
     problem:
-      "Enterprises struggle to securely ground large language models in proprietary business documents while enforcing strict workspace data isolation, role-based controls, and voice interactions.",
+      "Connecting large language models to business knowledge bases breaks down quickly when retrieval is not scoped per workspace, deleted files linger in vector indexes, and automated replies lack clear handoff thresholds to human operators.",
     systemSummary:
-      "Architected a decoupled microservices architecture uniting a Laravel business API, a high-performance Python/FastAPI RAG engine, and a modern React operational UI.",
+      "Separated core workspace management, Spatie RBAC, 2FA, and per-business usage metering in Laravel from retrieval and voice compute in a dedicated Python/FastAPI service behind a React operational dashboard.",
     roleIntro:
-      "Full-Stack Architect & AI Lead: Designed decoupled microservices, FastAPI RAG vector pipelines, and workspace-scoped access control.",
+      "Independent R&D Engineer: Designed the Laravel + FastAPI split, workspace-scoped Pinecone RAG sync, signed WhatsApp webhook flow, and human-handoff state transitions.",
     roleBullets: [
       {
-        label: "Hybrid Laravel + FastAPI Compute Architecture",
-        text: "Separated operational workspace management, authentication, and webhook routing from AI compute by pairing a React 19 dashboard and administrative API with an asynchronous Python/FastAPI intelligence service.",
+        label: "Laravel + FastAPI Service Separation",
+        text: "Separated workspace administration, Spatie RBAC, 2FA, channel connection flows, and conversation inbox state in Laravel from RAG retrieval and voice synthesis in a dedicated Python/FastAPI service.",
       },
       {
-        label: "Workspace-Scoped Vector RAG Pipeline",
-        text: "Built an end-to-end document ingestion pipeline that parses uploaded knowledge-base files, splits text into overlapping semantic chunks, generates vector embeddings, and executes metadata-filtered similarity queries against Pinecone scoped per workspace.",
+        label: "Workspace-Scoped Pinecone RAG & Sync",
+        text: "Built an end-to-end document ingestion pipeline that parses uploaded files, splits text into overlapping semantic chunks, embeds into workspace-scoped Pinecone indexes, and purges vectors cleanly on document deletion.",
       },
       {
-        label: "Low-Latency Voice AI Pipeline (STT → RAG → TTS)",
-        text: "Engineered a voice interaction pipeline chaining OpenAI Whisper speech-to-text transcription, context-injected LLM response generation grounded in retrieved vector chunks, and streaming text-to-speech synthesis for automated voice support.",
+        label: "Voice AI Pipeline (STT → RAG → TTS)",
+        text: "Engineered a request/response voice pipeline chaining Deepgram/Whisper speech-to-text transcription, RAG-grounded LLM generation, and ElevenLabs/OpenAI base64 audio synthesis.",
       },
       {
-        label: "Omnichannel Webhook Routing & Guardrails",
-        text: "Integrated Meta WhatsApp Cloud API, Instagram, and Facebook Messenger webhooks with signature verification, conversation-state tracking, confidence thresholds for human-agent handoff, and per-workspace usage metering.",
+        label: "Signed WhatsApp Webhooks, Human Handoff & Metering",
+        text: "Integrated Meta WhatsApp Cloud API webhooks with X-Hub-Signature-256 verification, keyword and confidence-threshold human handoff (takeover, return-to-AI, resolve), and per-business daily usage, cost, and latency metering against plan limits.",
       }
     ],
     capabilities: [
       {
         num: "01",
-        title: "Decoupled Microservices",
-        icon: "Layers",
-        desc: "Laravel core business engine paired with high-performance Python/FastAPI AI engine.",
+        title: "Laravel + FastAPI Split",
+        desc: "Laravel core business API and inbox state paired with an asynchronous Python/FastAPI AI service.",
       },
       {
         num: "02",
-        title: "RAG Document Ingestion",
-        icon: "LayoutTemplate",
-        desc: "Chunking, embedding, and vector retrieval grounded in workspace-scoped Pinecone indexes.",
+        title: "Workspace-Scoped RAG Sync",
+        desc: "Chunking, embedding, and deletion sync keeping Pinecone retrieval isolated per business workspace.",
       },
       {
         num: "03",
-        title: "Multimodal Voice Pipelines",
-        icon: "MessagesSquare",
-        desc: "Real-time speech-to-text (Whisper) and text-to-speech (ElevenLabs) conversational engine.",
+        title: "Voice STT/TTS Pipeline",
+        desc: "Deepgram/Whisper speech-to-text and ElevenLabs/OpenAI text-to-speech chained through RAG context.",
       },
       {
         num: "04",
-        title: "Workspace-Scoped RBAC & Webhook Routing",
-        icon: "ShieldCheck",
-        desc: "Strict data partitioning, workspace invitations, audit logging, and subscription billing.",
+        title: "Signed WhatsApp Webhooks",
+        desc: "Meta WhatsApp Cloud API ingestion verified with X-Hub-Signature-256 and routed into the live inbox.",
       },
       {
         num: "05",
-        title: "Observability & Monitoring",
-        icon: "FileDiff",
-        desc: "Telemetry tracking token usage, vector query latency, and automated retry policies.",
+        title: "Human-Agent Handoff",
+        desc: "Keyword and confidence-threshold triggers supporting operator takeover, return-to-AI, and resolution.",
       },
-          {
+      {
         num: "06",
-        title: 'Subscription Billing & Webhook State Sync',
-        icon: 'MessagesSquare',
-        desc: 'Per-workspace usage metering, subscription lifecycle handling, and inbound omnichannel webhook state tracking.',
+        title: "Daily Usage & Cost Metering",
+        desc: "Per-business daily usage, token cost, and response-latency metering enforced against plan limits with Spatie RBAC and 2FA.",
       },
-],
-    layout: "showcase",
+    ],
     captions: [
       "The public entry point states the product in one line - reduce workload, capture leads, run it on WhatsApp autopilot - then qualifies the claim: it answers questions instantly, captures leads automatically, and hands complex conversations to a person when they matter.",
       "The operator's view opens on the numbers that decide whether the automation is working: revenue attributed, conversation ability, funnel health out of five, and average response time, over a usage timeline you can bound by day, week, month or all time.",
@@ -697,71 +513,35 @@ const caseStudiesData: Record<string, EngineeringCaseStudy> = {
       "Full-Stack Engineer. Built the extraction pipeline and the port-mapping services that cascade derived values into a network record, designed the provenance tracking that records where every auto-set field came from, and built the React front end — the virtualized assignment grid and the topology renderer. Also built the print bridge that drives label printers from the browser.",
     roleBullets: [
       {
-        label: "Extraction engine",
-        text: "Config-driven regex patterns with priority ordering and confidence scoring, a fallback parser for unknown formats, and logging of anything unmatched so the pattern set grows from real data.",
+        label: "Configuration-driven extraction engine",
+        text: "Developed priority-ordered parsing patterns with confidence scoring and logging of unmatched formats, allowing new variants to be supported primarily through configuration.",
       },
       {
-        label: "Derived-field provenance",
-        text: "Every value set by a rule records its source, timestamp and the user who triggered it, so automation is auditable rather than invisible.",
+        label: "Derived-data provenance",
+        text: "Recorded the source, timestamp and triggering user for every rule-populated value, separating automated data from manual entry.",
       },
       {
-        label: "Front-end performance",
-        text: "A 48-field, 42-column grid virtualized for scroll performance, with inline editing, deferred input state and optimistic saves.",
+        label: "Virtualized 42-column data grid",
+        text: "Built an editable port-assignment grid with row virtualization, inline editing and optimistic updates to remain responsive on large datasets.",
       },
       {
-        label: "Hardware bridge",
-        text: "A .NET service sitting between the browser and the printer SDK, authenticated to the API with a service token.",
+        label: "Hardware printing integration",
+        text: "Developed a .NET service connecting the web application to Brother label printers through an authenticated API.",
       },
     ],
     capabilities: [
-      {
-        num: "01",
-        title: "Circuit Path Extraction Engine",
-        icon: "Layers",
-        desc: "Priority-ordered, config-driven patterns that score each extraction for confidence, fall back to a secondary parser for unknown formats, and log what they could not parse so new variants are configuration rather than code.",
-      },
-      {
-        num: "02",
-        title: "Cascading Auto-Population",
-        icon: "FolderTree",
-        desc: "Editing one field derives the related ones through three mapping services, with each auto-set value recorded alongside its source, timestamp and user in a provenance column.",
-      },
-      {
-        num: "03",
-        title: "Virtualized Assignment Grid",
-        icon: "FileDiff",
-        desc: "A 42-column grid over large record sets, virtualized for scroll performance with inline editing, deferred input state and optimistic saves.",
-      },
-      {
-        num: "04",
-        title: "Port Mapping Intelligence",
-        icon: "FileCheck2",
-        desc: "Radio ports are deduplicated against an explicit removed-value sentinel, VDU quadrants assigned cyclically from the gNodeB ID, and circuit-path keywords mapped to their CA, BMC and OAM ports.",
-      },
-      {
-        num: "05",
-        title: "Cross-Stack Label Printing",
-        icon: "LayoutTemplate",
-        desc: "Browsers cannot drive a printer SDK directly, so a small .NET service sits between, authenticating to the API with a service token and driving the Brother SDK over COM interop.",
-      },
-          {
-        num: "06",
-        title: 'Label Printing & Deployment Provisioning',
-        icon: 'FileCheck2',
-        desc: 'JWT-secured .NET service bridging the browser to the Brother b-PAC SDK, with token refresh and deployment-state tracking for batch printing.',
-      },
-],
-    layout: "showcase",
+      { num: "01", title: "Port mapping", desc: "Radio port deduplication and unit assignment by node ID." },
+      { num: "02", title: "Cascading fields", desc: "Dependent values populated from a single edit." },
+      { num: "03", title: "Export formats", desc: "PDF, Excel and printed equipment labels." },
+    ],
     captions: [
-      "Projects are the unit of work, and the status column is honest — incomplete until the uploaded file has been parsed. Each project carries its own port files with size and timestamp.",
-      "The parsed circuit path is the raw material: one row per port, with the full string, the access type and the equipment it terminates on. This is the messy text that has to become structured data.",
-      "Scrolling across the same records shows what extraction produced — sector counts, small cell name, and the gNodeB and VDU node IDs pulled out of that path string, each scored for confidence at parse time.",
-      "Port Assignment is a 42-column grid over 39 records, virtualized so editing stays responsive, with a Propagate First Row action that pushes one row's values across the rest.",
-      "The diagram is the deliverable: the router chassis with its backhaul ports and colour-coded VDU quadrants laid out by the port assignment, exportable to PDF and Excel, and printable as physical labels from the browser.",
+      "Generated network topology with colour-coded router ports and radio units.",
+      "Migration projects with uploaded port files and processing status.",
+      "Imported circuit paths prior to field extraction.",
+      "Port-assignment grid populated by mapping rules and editable inline.",
     ],
     showcaseGroups: [
-      { label: "Extract: parsed records", items: [1, 2] },
-      { label: "Map and visualize", items: [3, 4] },
+      { label: "Migration workflow", items: [1, 2, 3] },
     ],
   },
   "job-portal": {
@@ -777,86 +557,154 @@ const caseStudiesData: Record<string, EngineeringCaseStudy> = {
       "Full-Stack Developer across the recruitment modules, the document-and-onboarding pipeline, the AuthCenter integration and the analytics behind the admin dashboard.",
     roleBullets: [
       {
-        label: "AuthCenter SSO with HMAC-signed sync",
-        text: "Sign-in is federated rather than local-only: an SSO redirect and callback flow against an external AuthCenter, Google social login as a second path, and a signed back-channel where AuthCenter POSTs user lifecycle events to an HMAC-verified endpoint. The sync APIs sit behind bearer-token middleware that compares secrets in constant time, and status changes propagate back through a queued job so a slow identity provider never blocks a request.",
+        label: "Six-stage applicant pipeline",
+        text: "Built application tracking with queued notifications at each transition and validation that blocks duplicate applications and submissions to expired positions.",
       },
       {
-        label: "Document, certification and policy pipeline",
-        text: "Documents are uploaded singly or in batch, assigned to a specific user and job, and moved through approval or rejection. Certifications carry their own expiry dates, and policy acknowledgments record the IP address and user-agent at the moment of consent — so compliance is a queryable audit trail rather than a reconstruction from memory.",
+        label: "Document and compliance management",
+        text: "Implemented document assignment by employee and position, approval workflows, certification expiry tracking and auditable policy acknowledgements.",
       },
       {
-        label: "Onboarding progress engine",
-        text: "Onboarding completion is computed from the documents actually assigned, uploaded and acknowledged, not ticked by hand — one percentage that the hire sees as a progress bar and the administrator reads as a workload signal.",
+        label: "Computed onboarding progress",
+        text: "Derived completion status from assigned, submitted and acknowledged requirements, giving new hires and administrators a consistent measure.",
       },
       {
-        label: "Analytics with cached geolocation",
-        text: "The dashboard is built from tracked page visits, deduplicated per session so a refresh is not a new visit. IP geolocation resolves through cached lookups with 5–30 minute TTLs instead of an API call per pageview, feeding conversion rates, geographic applicant mapping and monthly job-activity charts.",
+        label: "Enterprise SSO integration",
+        text: "Integrated centralized authentication with HMAC-verified user synchronization and queued status updates, isolating user requests from identity-provider latency.",
       },
       {
-        label: "Job postings as a lifecycle",
-        text: "Postings move through a draft-to-publish workflow with duplication and starring, and an expiry date that a scheduled command enforces every minute — an old role closes itself rather than being discovered as stale. Uploaded cover photos run through a GD quality loop that steps JPEG quality from 85 down toward 40 until the file fits its 300 KB target.",
+        label: "Recruitment analytics",
+        text: "Developed session-deduplicated visit tracking and cached geolocation to report conversion, demand and applicant distribution without per-request API calls.",
+      },
+    ],
+    capabilities: [
+      { num: "01", title: "Job lifecycle", desc: "Draft, publication, duplication and scheduled expiry." },
+      { num: "02", title: "Social authentication", desc: "Google sign-in for external candidates." },
+      { num: "03", title: "Image optimization", desc: "Automated compression to a 300 KB target." },
+    ],
+    captions: [
+      "Recruitment analytics covering visits, applications, conversion and applicant location.",
+      "Candidate management with application stage, skills, résumé and documents.",
+      "Job management with candidate volume, salary and publication status.",
+      "Hiring dashboard with monthly job activity and application distribution.",
+      "Public job board with location, date and category filters.",
+    ],
+    // Index 0 is deliberately absent: it is already the hero image above, so
+    // listing it here would render the same screenshot twice.
+    showcaseGroups: [
+      { label: "Recruitment operations", items: [1, 2, 3, 4] },
+    ],
+  },
+  "outreach-telemetry-saas": {
+    headlineSplit: ["B2B EMAIL", "OUTREACH SAAS"],
+    note: "Client name and product screens are withheld under NDA. The diagram represents part of the backend implementation.",
+    flow: {
+      title: "Tracked-link event processing",
+      steps: [
+        {
+          label: "Request validation",
+          detail: "The link signature is verified, so forged or altered links are never counted.",
+        },
+        {
+          label: "Signal collection",
+          detail: "User agent, network, time since send and related activity from the same source.",
+        },
+        {
+          label: "Classification",
+          detail: "A human, bot or unknown verdict is stored with its supporting reason.",
+        },
+        {
+          label: "Atomic persistence",
+          detail: "Compare-and-swap on a single record per event prevents duplicate counts.",
+        },
+        { label: "Sequence progression", detail: "Only verified human activity advances the contact." },
+      ],
+    },
+    roleBullets: [
+      {
+        label: "Bot-aware engagement tracking",
+        text: "Engineered event classification using scanner signatures, timing and historical behaviour, separating automated security activity from genuine recipient engagement.",
       },
       {
-        label: "Applicant pipeline and queued notifications",
-        text: "An application carries a resume, cover letter, custom answers and tagged skills, and moves through Shortlisted, Interview, Hired, Rejected, Resume Reviewed and Pending states. Duplicate applications and applications to expired jobs are blocked before insert, and both new applications and status changes notify the right side of the desk through queued email.",
+        label: "Engagement reporting",
+        text: "Developed contact-level activity timelines with verdict, device and location data, server-side filtering, deep links and CSV export.",
+      },
+      {
+        label: "Sequence automation engine",
+        text: "Implemented cadence-based scheduling with lease-protected jobs, idempotent activation, circuit breaking and a 12-month schedule preview.",
+      },
+      {
+        label: "Conditional follow-up control",
+        text: "Built hold-and-resume logic that defers touchpoints until human engagement is confirmed, with bot suppression and automatic removal of unengaged contacts.",
+      },
+      {
+        label: "Multi-tenant workspaces and seat billing",
+        text: "Delivered role-based workspaces with mailbox-level permissions. Stripe checkout, webhooks and invitations are serialized per workspace to keep billing and membership consistent.",
+      },
+      {
+        label: "Pre-send content analysis",
+        text: "Developed a spam-risk engine with inline highlights and suggested alternatives. Optional SpamAssassin scanning is isolated by a circuit breaker.",
       },
     ],
     capabilities: [
       {
         num: "01",
-        title: "Full recruitment lifecycle",
-        icon: "Layers",
-        desc: "Job posting through application review to hire, onboarding and the employee record — one system instead of a job board, an inbox and a document folder.",
+        title: "Lead and inbox management",
+        desc: "Reply assignment, lead stages, notes and ownership transfer.",
+      },
+      { num: "02", title: "Member invitations", desc: "Expiry, resend, decline and in-app acceptance." },
+      { num: "03", title: "Execution history", desc: "Per-run records with sending attribution." },
+      { num: "04", title: "Sequence integrity", desc: "Completed sequences locked as read-only." },
+      { num: "05", title: "Notifications", desc: "Scoped to each workspace." },
+      { num: "06", title: "Next.js interface", desc: "Frontend development for the features above." },
+    ],
+  },
+  "pinpoint": {
+    headlineSplit: ["PINPOINT", ""],
+    flow: {
+      title: "From request capture to CI enforcement",
+      steps: [
+        { label: "Capture", detail: "Every query in the request is recorded with its originating file and line." },
+        {
+          label: "Fingerprint",
+          detail: "Queries that differ only in bound values are normalized to one signature.",
+        },
+        {
+          label: "Classify",
+          detail: "Repetition is identified as an N+1, a missing cache or unknown, with a suggested fix.",
+        },
+        { label: "Compare", detail: "Current results are evaluated against a baseline from the main branch." },
+        { label: "Enforce", detail: "A non-zero exit code blocks the merge in CI." },
+      ],
+    },
+    roleBullets: [
+      {
+        label: "Low-overhead instrumentation",
+        text: "Benchmarked at approximately 0.3 ms for a request with ten queries. Writes are deferred until after the response, and source tracing is limited to local and test environments.",
       },
       {
-        num: "02",
-        title: "Document & certification pipeline",
-        icon: "FileCheck2",
-        desc: "Single and batch uploads assigned per user and per job, approval and rejection states, certification expiry tracking, and soft-deleted history kept for audit.",
+        label: "Non-intrusive framework integration",
+        text: "Chains to existing lazy-loading violation handlers rather than replacing them, preserving application behaviour.",
       },
       {
-        num: "03",
-        title: "Onboarding & policy compliance",
-        icon: "FileDiff",
-        desc: "A computed onboarding percentage, emergency-contact capture with signed consent, and policy acknowledgments logged with IP and user-agent.",
-      },
-      {
-        num: "04",
-        title: "SSO & identity sync",
-        icon: "ShieldCheck",
-        desc: "External AuthCenter single sign-on with HMAC-signed bidirectional user sync, bearer-token middleware, and Google social login.",
-      },
-      {
-        num: "05",
-        title: "Job lifecycle & publishing",
-        icon: "LayoutTemplate",
-        desc: "Draft-to-publish postings with duplication, star tracking, GD cover-photo compression, and scheduled close-out of expired roles.",
-      },
-      {
-        num: "06",
-        title: "Analytics & tracking",
-        icon: "MapPin",
-        desc: "Session-deduplicated visit tracking with cached IP geolocation, conversion rates, and geographic applicant mapping on the admin dashboard.",
+        label: "Cross-version test matrix",
+        text: "Validated through GitHub Actions on Linux and Windows, PHP 8.2 to 8.5 and Laravel 12 and 13, against lowest and latest supported dependencies.",
       },
     ],
-    layout: "showcase",
+    capabilities: [
+      {
+        num: "01",
+        title: "pinpoint:report",
+        desc: "Route-level p50, p95 and p99, peak memory and N+1 flags in terminal or JSON format.",
+      },
+      { num: "02", title: "pinpoint:check", desc: "CI gate for N+1 queries and route performance budgets." },
+      { num: "03", title: "pinpoint:diff", desc: "Branch comparison against a saved baseline." },
+    ],
     captions: [
-      "The candidate's entry point: keyword, state, recency and category filters over live openings, with employment type and location on the row so a search can be judged without opening every job.",
-      "A role page carries the whole decision — location, employment and pay structure, position count and the description — and the apply action holds state: once applied, the page says so instead of offering it again.",
-      "The candidate's dashboard keeps that state visible: every application with its current standing, here Hired for the Columbus role and Applied for Phoenix, so the pipeline is legible from the applicant's side.",
-      "After a hire, the same account becomes an onboarding workspace. The job filter scopes every document to one position, the progress bar computes completion, and assigned documents, personal uploads, company policies and certifications each have their own shelf.",
-      "The admin console opens on distribution — jobs per month by status, the applicant funnel as a donut, and a hiring-pattern trend for the selected month.",
-      "Manage Jobs is the posting lifecycle: Close, Pending and All tabs, live candidate counts with an invite path, and salary and publishing status per row — a posting is a state machine, not a form submission.",
-      "The recruiter-side library organizes documents by category across candidates, surfaces totals and recent uploads first, and keeps each file traceable to its job and upload date.",
-      "Job Portal Analytics turns activity into operating numbers: visits, conversion from visit to application, the most applied, viewed and searched jobs, and the geography applicants arrive from.",
+      "Terminal report ranking routes by latency, with N+1 detection and interactive query inspection.",
+      "Project website with command reference and CI setup documentation.",
     ],
-    // Index 0 is deliberately absent: it is already the hero image above, so
-    // listing it here would render the same screenshot twice.
-    showcaseGroups: [
-      { label: "Candidate experience", items: [1, 2, 3] },
-      { label: "Recruiter console", items: [4, 5, 6] },
-      { label: "Analytics", items: [7] },
-    ],
+    showcaseGroups: [{ label: "Project website", items: [1] }],
   },
 };
 

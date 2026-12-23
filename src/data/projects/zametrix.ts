@@ -1,18 +1,18 @@
 
 export const zametrix = {
-  title: 'Zametrix — Real Estate Intelligence',
+  title: 'Zametrix Real Estate Intelligence',
   badge: 'Production · SaaS',
   description:
-    'Property intelligence platform combining market data, investment analysis, location intelligence, property comparison, and business workflows.',
+    'Real estate analytics SaaS aggregating multi-snapshot field surveys into weighted location scores, side-by-side property comparisons, four-role moderation, and PDF dossiers.',
   niche:
     'Full-stack property intelligence platform for real estate market analysis and investor decision support.',
   image: '/images/zametrix/zm-cover.webp',
-  tags: ['PropTech', 'Moderation', 'Lead Routing', 'Market Analytics'],
+  tags: ['Multi-Snapshot Scoring', '4-Role Moderation', 'OTP Partner Onboarding', 'PDF Dossiers'],
   coreCapabilities: [
-    'PropTech',
-    'Moderation',
-    'Lead Routing',
-    'Market Analytics',
+    'Multi-Snapshot Scoring',
+    '4-Role Moderation',
+    'OTP Partner Onboarding',
+    'PDF Dossiers',
   ],
   slug: 'zametrix',
   // Set the real year(s) before publishing, e.g. "2025" or "2025 - 2026".
@@ -20,11 +20,11 @@ export const zametrix = {
   // Repo commit history is a starting point, not the answer - confirm with the user.
   year: "",
   overview:
-    'A property intelligence SaaS platform built to turn raw field-survey data into structured real estate market analytics and investor decision signals. It unifies a public comparison and scoring portal with role-gated workflows for field agents, OTP-verified territory partners, and moderators—aggregating multi-snapshot block reports into weighted investment recommendations.',
+    "A real estate intelligence platform that converts verified field-survey data into market indicators, location scores and side-by-side investment comparisons.",
   problem:
-    'The real estate industry suffers from fragmented, inconsistent, and unstructured property data. Investors lack reliable location-based intelligence, field agents rely on manual reporting, and administrative teams struggle with weak visibility and inefficient moderation workflows for verifying market updates.',
+    "Property data was fragmented and inconsistent. Investors lacked a reliable basis for comparing locations, field reporting was manual, and administrators had limited means of verifying submissions.",
   solution:
-    'Architected a centralized, multi-role intelligence platform that standardizes property data collection and moderation. The system allows authenticated agents and partners to submit structured market updates and price pulses, which are then routed through an administrative verification workflow. Once approved, this data feeds into a public analytics portal where users can compare locations, explore property trends, and generate insights, all supported by a built-in CRM for lead handling.',
+    "Built a moderated data pipeline in which agent and partner submissions require administrator verification. Approved data supports the public comparison portal, trend analysis and an integrated lead-management module.",
   // Short display values for the case-study header. The long-form `role`
   // paragraph stays for the "What I built" section.
   roleTitle: "Backend & Full-Stack Engineer",
@@ -38,7 +38,8 @@ export const zametrix = {
     'Modern Full-Stack Experience: Delivered a highly responsive, PWA-supported frontend using React, TypeScript, and TanStack Query, backed by a scalable Laravel REST API utilizing repository/service patterns and Redis caching for optimal performance.',
   ],
   screenshots: [
-    '/images/zam-v2/screenshot-rocks (84).webp',
+    '/images/zametrix/report-top.webp',
     '/images/zam-v2/screenshot-rocks (85).webp',
+    '/images/zam-v2/screenshot-rocks (84).webp',
   ],
 };

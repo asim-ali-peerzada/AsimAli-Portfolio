@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import BackToHome from '../../components/BackToHome';
+import Footer from '../../components/Footer';
 import { buildBreadcrumb } from '../../lib/seo';
 import { withBase } from '../../lib/base';
 
@@ -34,10 +35,10 @@ const jsonLd = [
   type="article"
   jsonLd={jsonLd}
 >
-  <main id="main-content" class="w-full">
+  <main id="main-content" tabindex="-1" class="w-full outline-none">
     <article class="mx-auto w-full max-w-[820px] px-5 sm:px-8 lg:px-12 pt-24 sm:pt-28 pb-16 flex flex-col">
       <div class="flex flex-wrap items-center gap-x-6 gap-y-3 mb-8">
-        <a href={withBase('/blog')} class="text-[13.5px] text-muted hover:text-white transition-colors w-fit font-display">&larr; All posts</a>
+        <a href={withBase('/blog/')} class="text-[13.5px] text-muted hover:text-white transition-colors w-fit font-display">&larr; All posts</a>
         <BackToHome className="mb-0" />
       </div>
 
@@ -254,11 +255,11 @@ const jsonLd = [
         <p class="text-[16px] text-muted leading-[170%] font-display mt-4">
           If you want to see how these patterns look inside full production
           systems, explore the{" "}
-          <a href={withBase('/projects/ccms')} class="text-orange hover:underline">CCMS Enterprise CRM</a>,{" "}
-          <a href={withBase('/projects/shipment-tracker')} class="text-orange hover:underline">Shipment Tracker &amp; IMS</a>,{" "}
-          <a href={withBase('/projects/enterprise-single-sign-on')} class="text-orange hover:underline">Enterprise Unified SSO</a>,
+          <a href={withBase('/projects/ccms/')} class="text-orange underline underline-offset-3 decoration-orange/50 hover:decoration-orange">CCMS Enterprise CRM</a>,{" "}
+          <a href={withBase('/projects/shipment-tracker/')} class="text-orange underline underline-offset-3 decoration-orange/50 hover:decoration-orange">Shipment Tracker &amp; IMS</a>,{" "}
+          <a href={withBase('/projects/enterprise-single-sign-on/')} class="text-orange underline underline-offset-3 decoration-orange/50 hover:decoration-orange">Enterprise Unified SSO</a>,
           and{" "}
-          <a href={withBase('/projects/close-out-package-system')} class="text-orange hover:underline">Close-Out Package (COP) System</a>{" "}
+          <a href={withBase('/projects/close-out-package-system/')} class="text-orange underline underline-offset-3 decoration-orange/50 hover:decoration-orange">Close-Out Package (COP) System</a>{" "}
           case studies in my portfolio.
         </p>
       </div>
@@ -278,4 +279,5 @@ const jsonLd = [
       </div>
     </article>
   </main>
+  <Footer />
 </Layout>

@@ -5,7 +5,9 @@ export const genealogy = {
   description:
     'Collaborative genealogy platform combining interactive family trees, historical records, OCR data extraction, intelligent matching, and subscriptions.',
   niche: 'Collaborative Family History & Archival Platform',
-  image: '/images/ft/ft-platform-overview.webp',
+  image:
+    "/images/genealogy/v2/families.webp",
+  thumb: '/images/thumbs/genealogy-saas-platform.webp',
   tags: ['Graph ABAC', 'BFS Family Search', 'OCR', 'Record Matching'],
   coreCapabilities: [
     'Graph ABAC',
@@ -19,11 +21,11 @@ export const genealogy = {
   // Repo commit history is a starting point, not the answer - confirm with the user.
   year: "",
   overview:
-    'A collaborative genealogy and historical-archival SaaS platform that connects interactive family trees with national archive records. It combines breadth-first (BFS) graph-scoped access control, unified multi-archive search (NARA and OpenArch), Tesseract OCR with Gemini AI entity extraction, and weighted person-matching workflows with Stripe and PayPal subscription billing.',
+    "A collaborative genealogy SaaS platform combining interactive family trees, historical archive search and subscription billing. It comprises a member application and a dedicated administration panel.",
   problem:
-    'Family history research is fragmented across disconnected archives, proprietary formats, and manual record-matching processes. Researchers struggle to connect disparate historical records into coherent family narratives.',
+    "Genealogical records are distributed across disconnected archives with inconsistent formats. Researchers transcribe documents manually and must verify by hand whether separate records describe the same person.",
   solution:
-    'Built a scalable genealogy platform with NARA and OpenArch API integrations for automated historical record discovery. Implemented OCR-based document extraction and intelligent record-matching algorithms to connect family trees across distributed data sources.',
+    "Built a unified search across NARA and OpenArch, an OCR extraction pipeline and weighted record matching. Collaborative editing is governed by role and position within the family graph.",
   // Short display values for the case-study header. The long-form `role`
   // paragraph stays for the "What I built" section.
   roleTitle: "Backend Engineer",
@@ -40,15 +42,17 @@ export const genealogy = {
   // arrive, empty tree, populated tree, explore it, trace people, prove them,
   // ingest more, attach memories, share it.
   screenshots: [
-    '/images/ft-v2/screenshot-rocks (53).webp', // public landing
-    '/images/ft-v2/screenshot-rocks (54).webp', // empty state
-    '/images/ft-v2/screenshot-rocks (56).webp', // dashboard
-    '/images/ft-v2/screenshot-rocks (62).webp', // family tree graph
-    '/images/ft-v2/screenshot-rocks (55).webp', // life journey
-    '/images/ft-v2/screenshot-rocks (57).webp', // search results
-    '/images/ft-v2/screenshot-rocks (58).webp', // match detail
-    '/images/ft-v2/screenshot-rocks (60).webp', // import gedcom
-    '/images/ft-v2/screenshot-rocks (59).webp', // family album
-    '/images/ft-v2/screenshot-rocks (61).webp', // collaborator management
+    '/images/genealogy/v2/families.webp',
+    '/images/genealogy/v2/family-tree.webp',
+    '/images/ft-v2/screenshot-rocks (55).webp',
+    '/images/genealogy/v2/life-journey.webp',
+    '/images/ft-v2/screenshot-rocks (57).webp',
+    '/images/ft-v2/screenshot-rocks (58).webp',
+    '/images/genealogy/v2/collaborators.webp',
+    '/images/ft-v2/screenshot-rocks (60).webp',
+    '/images/genealogy/v2/admin-dashboard.webp',
+    '/images/genealogy/v2/admin-users.webp',
+    '/images/genealogy/v2/admin-subscriptions.webp',
+    '/images/genealogy/v2/admin-changelog.webp',
   ],
 };

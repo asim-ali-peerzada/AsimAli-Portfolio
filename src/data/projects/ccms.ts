@@ -1,10 +1,12 @@
 export const ccms = {
-  title: 'CCMS — Enterprise Sales & CRM',
+  title: 'CCMS: Enterprise Sales & CRM',
   badge: 'Production · Enterprise',
   description:
-    'Production enterprise sales & client CRM with territory-based data isolation, manager-approved pipelines, cascade revenue targets, and quote-to-PDF workflows.',
+    "Enterprise sales CRM for a seven-level organization, with territory-based access control, approval-driven pipelines, cascading revenue targets and quote-to-PDF workflows.",
   niche: 'Enterprise Sales & Client CRM',
-  image: '/images/ccms/3-2.webp',
+  image:
+    "/images/ccms/v2/dashboard.webp",
+  thumb: '/images/thumbs/ccms.webp',
   // Capability tags — what this system does. Tech stack lives in `tools` below.
   // Keep 4-5 and short enough to render on a single line.
   tags: ['Territory RBAC', 'Approvals', 'Cascade Targets', 'Quote to PDF'],
@@ -21,11 +23,11 @@ export const ccms = {
   // Repo commit history is a starting point, not the answer - confirm with the user.
   year: "",
   overview:
-    'A production enterprise CRM for a hierarchical sales organization (Sales Rep → Manager → Director → VP → President → CFO → CEO), unifying client companies/accounts/contacts, territory-based data isolation, manager-approved sales pipelines, cascade revenue-target planning, and a quote-to-order document lifecycle with PDF generation and email — all synced with a company-wide SSO directory.',
+    "An enterprise CRM for a multi-level sales organization, unifying client accounts, pipeline, revenue targets and quotations. Authorization and data visibility are derived from the reporting hierarchy.",
   problem:
-    'The organization tracked client records in manual spreadsheets, had no mechanism to isolate data by sales territory, routed leads by hand, and planned revenue targets without any enforcement that a manager could not over-allocate or double-spend budget down the reporting chain.',
+    "Client records were maintained in spreadsheets with no territory-level isolation. Leads were routed manually, and revenue targets could be allocated more than once across the reporting chain without detection.",
   solution:
-    'Engineered a Laravel + React (MUI) CRM where nearly every permission derives from the reporting hierarchy. Granular company/state/city territory grants propagate down the org and revoke in cascade; pipeline deals move through a manager-approved workflow; revenue targets cascade from global buckets with double-spend prevention; and quotes flow through approval to branded, sequentially-numbered PDFs emailed to clients.',
+    "Architected a Laravel and React platform around a recursive reporting hierarchy that drives access control, approval routing and target distribution. Organizational changes are reflected in permissions automatically.",
   // Short display values for the case-study header. The long-form `role`
   // paragraph stays for the "What I built" section.
   roleTitle: "Backend Engineer",
@@ -42,24 +44,21 @@ export const ccms = {
   // business runs on first, then the target and hierarchy engine underneath it,
   // then territory and accounts, then the people-facing queues, then access.
   screenshots: [
-    '/images/ccms-v2/screenshot-rocks (44).webp', // dashboard
-    '/images/ccms-v2/screenshot-rocks (51).webp', // sales quote register
-    '/images/ccms-v2/screenshot-rocks (47).webp', // quote pipeline allocation
-    '/images/ccms-v2/screenshot-rocks (48).webp', // generated sales report
-    '/images/ccms-v2/screenshot-rocks (45).webp', // dashboard, opportunity view
-    '/images/ccms-v2/screenshot-rocks (49).webp', // target allocations by user
-    '/images/ccms-v2/screenshot-rocks (50).webp', // target distribution hierarchy
-    '/images/ccms-v2/screenshot-rocks (35).webp', // org hierarchy chart
-    '/images/ccms-v2/screenshot-rocks (34).webp', // smart profiles
-    '/images/ccms-v2/screenshot-rocks (39).webp', // sales rep drawer
-    '/images/ccms-v2/screenshot-rocks (36).webp', // contacts
-    '/images/ccms-v2/screenshot-rocks (37).webp', // contact import field mapping
-    '/images/ccms-v2/screenshot-rocks (42).webp', // company invitations
-    '/images/ccms-v2/screenshot-rocks (43).webp', // companies + messages
-    '/images/ccms-v2/screenshot-rocks (46).webp', // follow-up queues
-    '/images/ccms-v2/screenshot-rocks (41).webp', // communication logs
-    '/images/ccms-v2/screenshot-rocks (52).webp', // action items
-    '/images/ccms-v2/screenshot-rocks (38).webp', // sales user profile
-    '/images/ccms-v2/screenshot-rocks (40).webp', // user activity log
+    '/images/ccms/v2/dashboard.webp',
+    '/images/ccms/v2/reporting-hierarchy.webp',
+    '/images/ccms/v2/target-hierarchy.webp',
+    '/images/ccms/v2/team-targets.webp',
+    '/images/ccms/v2/sales-performance.webp',
+    '/images/ccms/v2/pipeline.webp',
+    '/images/ccms/v2/approved-sales.webp',
+    '/images/ccms/v2/quotes.webp',
+    '/images/ccms/v2/territory-rules.webp',
+    '/images/ccms/v2/client-org-chart.webp',
+    '/images/ccms/v2/contacts.webp',
+    '/images/ccms/v2/contact-history.webp',
+    '/images/ccms/v2/rep-dashboard.webp',
+    '/images/ccms/v2/follow-ups.webp',
+    '/images/ccms/v2/action-items.webp',
+    '/images/ccms/v2/communication-log.webp',
   ],
 };

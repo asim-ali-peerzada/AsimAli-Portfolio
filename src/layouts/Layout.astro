@@ -1,4 +1,9 @@
 ---
+import { Font } from 'astro:assets';
+import '@/styles/global.css';
+import Navbar from '../components/Navbar.astro';
+import { withBase } from '@/lib/base';
+
 interface Props {
   title: string;
   description?: string;
@@ -6,32 +11,31 @@ interface Props {
   type?: 'website' | 'article';
   canonicalUrl?: string;
   jsonLd?: object | object[];
+  /** Keep the page out of search results (404). */
+  noindex?: boolean;
 }
 
 const {
   title,
-  description = 'PHP Laravel developer and backend engineer building enterprise SaaS, REST APIs, secure identity, and workflow automation. Hire a PHP Laravel backend engineer for scalable systems.',
+  description = 'Asim Ali is a backend engineer specializing in PHP and Laravel. Case studies in enterprise SSO, access control, seat billing, workflow automation and PDF pipelines.',
   image = 'https://asimali.is-a.dev/opengraph-image.png',
   type = 'website',
   canonicalUrl,
   jsonLd,
+  noindex = false,
 } = Astro.props;
 
 const siteUrl = Astro.site ? Astro.site.href : 'https://asimali.is-a.dev';
 const canonical = canonicalUrl || new URL(Astro.url.pathname, siteUrl).href;
 const imageUrl = image.startsWith('http') ? image : new URL(image, siteUrl).href;
 
-import '@/styles/global.css';
-import Navbar from '../components/Navbar';
-import { withBase } from '@/lib/base';
-
 const baseSchemaGraph = [
   {
     "@type": "WebSite",
     "@id": "https://asimali.is-a.dev/#website",
     "url": "https://asimali.is-a.dev/",
-    "name": "Asim Ali - Software Developer Portfolio",
-    "description": "Official portfolio of Asim Ali, a Software Engineer from Punjab, Pakistan specializing in Laravel, React, and scalable web applications.",
+    "name": "Asim Ali",
+    "description": "Portfolio of Asim Ali, a backend engineer from Punjab, Pakistan working in PHP and Laravel.",
     "publisher": { "@id": "https://asimali.is-a.dev/#asim-ali" }
   },
   {
@@ -57,9 +61,17 @@ const baseSchemaGraph = [
       "addressCountry": "Pakistan"
     },
     "email": "asimalipeerzada@gmail.com",
+    "worksFor": {
+      "@type": "Organization",
+      "name": "Surfiq Technologies"
+    },
+    "alumniOf": {
+      "@type": "CollegeOrUniversity",
+      "name": "The Islamia University of Bahawalpur"
+    },
     "knowsAbout": [
       "PHP", "Laravel", "React", "JavaScript", "TypeScript",
-      "MySQL", "Redis", "REST API", "WebSockets", "Git",
+      "MySQL", "MongoDB", "Redis", "Stripe", "REST API", "WebSockets", "Git",
       "Enterprise SaaS", "RBAC", "ABAC", "JWT Authentication", "SSO",
       "Queue-Based Processing", "ETL Pipelines", "OCR",
       "RAG Engines", "Vector Databases", "LLM Integration"
@@ -100,14 +112,13 @@ const mergedSchemaGraph = jsonLd
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <!-- Preconnect hints -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://www.googletagmanager.com" />
+  <!-- Fonts (self-hosted; see astro.config.mjs). Only the two faces used above
+       the fold are preloaded. -->
+  <Font cssVariable="--ff-poppins" preload={[{ weight: 700, style: 'normal' }]} />
+  <Font cssVariable="--ff-inter" preload />
+  <Font cssVariable="--ff-mono" />
 
-  <!-- Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" /></noscript>
+  <link rel="preconnect" href="https://www.googletagmanager.com" />
 
   <!-- Google Analytics (deferred for LCP) -->
   <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-8S0QQM9138"></script>
@@ -121,8 +132,11 @@ const mergedSchemaGraph = jsonLd
   </script>
 
   <!-- SEO Meta Tags -->
-  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-<title>{title}</title>
+  <meta
+    name="robots"
+    content={noindex ? 'noindex' : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'}
+  />
+  <title>{title}</title>
   <meta name="description" content={description} />
   <meta name="author" content="Asim Ali" />
   <meta name="keywords" content="Asim Ali, PHP Laravel developer, Laravel developer, PHP developer, backend engineer, software developer, hire Laravel developer, hire backend engineer, enterprise SaaS, REST API, OAuth 2.0, SSO, workflow automation, queue processing" />
@@ -131,7 +145,7 @@ const mergedSchemaGraph = jsonLd
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:type" content={type} />
-  <meta property="og:url" content={canonical} />
+  {!noindex && <meta property="og:url" content={canonical} />}
   <meta property="og:image" content={imageUrl} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -147,7 +161,7 @@ const mergedSchemaGraph = jsonLd
 
   <!-- Favicon & Canonical -->
   <link rel="icon" type="image/x-icon" href={withBase('/favicon.ico')} />
-  <link rel="canonical" href={canonical} />
+  {!noindex && <link rel="canonical" href={canonical} />}
   <meta name="theme-color" content="#151312" />
   <meta name="msvalidate.01" content="48F444AC64A76EC4DC734CFA29E94FD8" />
 
@@ -160,13 +174,11 @@ const mergedSchemaGraph = jsonLd
 <body>
   <a
     href="#main-content"
-    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-[#10b981] focus:text-white focus:rounded-md focus:shadow-lg"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-cta focus:text-white focus:rounded-md focus:shadow-lg"
   >
     Skip to main content
   </a>
-  {/* pathname is injected at build time so the server-rendered HTML already
-      highlights the right nav item, instead of correcting after hydration. */}
-  <Navbar pathname={Astro.url.pathname} client:load />
+  <Navbar />
   <slot />
 </body>
 </html>

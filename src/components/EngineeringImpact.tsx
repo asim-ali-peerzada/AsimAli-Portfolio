@@ -1,49 +1,69 @@
-/**
- * Key achievements.
- *
- * Grouped by system, strongest architecture first. Each entry opens with a bold
- * system label so the list scans as eight engineering stories rather than
- * twelve undifferentiated claims — bold marks the category, never a number.
- *
- * Every specific below is present in the source: see the forensic audit notes
- * beside each entry. No invented percentages, no feature claims the repos
- * don't contain.
- */
-const achievements = [
-  '**Identity Hub:** Built a centralized OAuth 2.0 authorization server with PKCE (S256) and RS256-signed JWTs, backed by TOTP two-factor authentication, JTI blacklisting for immediate logout, refresh-token rotation, and HMAC-SHA256 user sync across internal applications.',
-  '**Resumable Media Pipeline:** Designed a stateless HMAC-signed chunked upload pipeline — 5 MB chunks, idempotent append, concurrent-safe finalization, and orphaned-asset pruning — feeding queued Headless Chromium (Browsershot) PDF generation.',
-  '**Graph-Aware ABAC Engine:** Engineered a five-role attribute-based access control layer that resolves each user\'s editable branch scope by running breadth-first graph traversal, so permissions follow a person\'s position in the family tree rather than a flat role check.',
-  '**Territory & Budget Cascade Engine:** Architected hierarchical RBAC with set-diff cascade revocation down reporting subtrees, multi-tier target-budget allocation, and race-free sequential quote numbering under a distributed lock feeding a Dompdf quote-to-order flow.',
-  '**Telecom Path Extraction Engine:** Built a priority-ordered regex engine that parses circuit and port paths out of CIENA and Samsung migration data, scoring every match by confidence and persisting the pattern used so each extraction stays auditable.',
-  '**Automated Logistics Ingestion:** Engineered an IMAP email pipeline with Word/HTML layout parsing and message-ID deduplication, driving a nine-state shipment lifecycle machine spanning notice, transit, warehouse, install-site, and transfer.',
-  '**Archival Search & OCR Pipeline:** Integrated the US National Archives and OpenArch APIs into a unified search layer, feeding idempotent Tesseract OCR with Google Gemini structured entity extraction to connect archival records back to family trees.',
-  '**High-Throughput Data Imports:** Built chunked Excel import pipelines that bulk-insert contacts in 1,000-row batches, with in-memory caching for repeated lookups and US state inference from a 230-entry phone area-code map.',
-];
+import { ArrowRight } from 'lucide-react';
+import { projects } from '@/data/projects';
+import { withBase } from '@/lib/base';
 
-function Achievement({ text }: { readonly text: string }) {
-  return (
-    <li className="relative pl-5">
-      <span
-        aria-hidden="true"
-        className="absolute left-0 top-[0.62em] h-1.25 w-1.25 rounded-full bg-orange"
-      />
-      <p className="text-[14.5px] sm:text-[15.5px] leading-[165%] text-muted font-display">
-        {text.split(/(\*\*[^*]+\*\*)/g).map((part, i) => {
-          // Key on the content itself, not the position, so React reuses the
-          // right node if the label inside a bullet ever changes.
-          const key = `${i}-${part.slice(0, 24)}`;
-          return part.startsWith('**') && part.endsWith('**') ? (
-            <strong key={key} className="font-semibold text-white">
-              {part.slice(2, -2)}
-            </strong>
-          ) : (
-            <span key={key}>{part}</span>
-          );
-        })}
-      </p>
-    </li>
-  );
+interface Achievement {
+  title: string;
+  detail: string;
+  /** Project the claim comes from; the row links to its case study. */
+  slug: string;
 }
+
+/**
+ * Résumé style: the system, then an action verb, the method and the outcome.
+ * Every mechanism was checked in the project's code. No percentages: none of
+ * them were measured in a way that could be shown.
+ */
+const achievements: Achievement[] = [
+  {
+    title: 'Centralized identity platform',
+    detail:
+      'Designed and implemented an OAuth 2.0 authorization server with PKCE, RS256-signed tokens, two-factor authentication and refresh-token rotation, unifying access across internal applications.',
+    slug: 'enterprise-single-sign-on',
+  },
+  {
+    title: 'Large-scale document generation',
+    detail:
+      'Engineered server-side pagination and an isolated rendering queue for PDF packages of 300+ photos, raising a previous limit of around 50 images.',
+    slug: 'close-out-package-system',
+  },
+  {
+    title: 'Concurrency-safe seat billing',
+    detail:
+      'Serialized Stripe checkout, webhooks and team invitations behind a per-workspace distributed lock, keeping billing and membership consistent under concurrent changes.',
+    slug: 'outreach-telemetry-saas',
+  },
+  {
+    title: 'Bot-aware engagement tracking',
+    detail:
+      'Built an event-classification pipeline that separates recipients from security scanners, with atomic MongoDB writes that prevent duplicate events and false follow-ups.',
+    slug: 'outreach-telemetry-saas',
+  },
+  {
+    title: 'Automated logistics ingestion',
+    detail:
+      'Developed an IMAP pipeline that converts vendor email into structured shipment records, with deduplication and reconciliation of out-of-order messages.',
+    slug: 'shipment-tracker',
+  },
+  {
+    title: 'Hierarchical access control',
+    detail:
+      'Implemented territory permissions across seven reporting levels, with cascading revocation of an entire subtree in a single transaction.',
+    slug: 'ccms',
+  },
+  {
+    title: 'Graph-based authorization',
+    detail:
+      'Designed a five-role permission model that resolves editable family-tree branches in one breadth-first traversal, eliminating per-person queries.',
+    slug: 'genealogy-saas-platform',
+  },
+  {
+    title: 'Open-source performance tooling',
+    detail:
+      'Created and published Pinpoint, a Laravel package that detects N+1 queries and enforces performance budgets in CI.',
+    slug: 'pinpoint',
+  },
+];
 
 const EngineeringImpact = () => {
   return (
@@ -56,10 +76,37 @@ const EngineeringImpact = () => {
         <span className="text-ghost">ACHIEVEMENTS</span>
       </h2>
 
-      <ul className="w-full flex flex-col gap-3 sm:gap-3.5 mt-8 sm:mt-12 max-w-160">
-        {achievements.map((text) => (
-          <Achievement key={text} text={text} />
-        ))}
+      <ul className="w-full grid grid-cols-1 @xl:grid-cols-2 gap-x-10 mt-7 sm:mt-10">
+        {achievements.map((item) => {
+          const project = projects.find((p) => p.slug === item.slug);
+          return (
+            <li
+              key={item.title}
+              className="flex flex-col items-start border-t border-white/10 py-5 sm:py-6"
+            >
+              <h3 className="text-[17px] sm:text-[18.5px] font-semibold text-white leading-[130%] font-display text-balance">
+                {item.title}
+              </h3>
+              <p className="mt-2 text-[14px] sm:text-[14.5px] leading-[160%] text-muted font-inter text-pretty">
+                {item.detail}
+              </p>
+              {project && (
+                <a
+                  href={withBase(`/projects/${project.slug}/`)}
+                  className="group mt-auto pt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-orange hover:text-white transition-colors font-inter"
+                >
+                  {project.title}
+                  <ArrowRight
+                    size={14}
+                    strokeWidth={2.2}
+                    aria-hidden="true"
+                    className="transition-transform duration-150 group-hover:translate-x-0.5"
+                  />
+                </a>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

@@ -7,16 +7,17 @@ export const enterpriseSso = {
   title: 'Enterprise Unified SSO',
   badge: 'Production · Enterprise',
   description:
-    'Centralized identity platform connecting multiple applications through secure authentication, access provisioning, and cross-application access control.',
+    'Custom OAuth 2.0 and PKCE identity provider with RS256 JWTs, TOTP 2FA, database token blacklisting, approval-gated domain access, and HMAC user sync.',
   niche:
     'Centralized identity platform enabling secure cross-application access, role provisioning, JWT authentication, and TOTP-based multi-factor security.',
   image: '/images/sso/sso-cover.webp',
-  tags: ['Single Sign-On', 'JWT Auth', 'TOTP 2FA', 'User Sync'],
+  thumb: '/images/thumbs/enterprise-single-sign-on.webp',
+  tags: ['OAuth 2.0 + PKCE', 'RS256 JWT', 'TOTP 2FA', 'HMAC User Sync'],
   coreCapabilities: [
-    'Single Sign-On',
-    'JWT Auth',
+    'OAuth 2.0 + PKCE',
+    'RS256 JWT',
     'TOTP 2FA',
-    'User Sync',
+    'HMAC User Sync',
   ],
   slug: 'enterprise-single-sign-on',
   // Set the real year(s) before publishing, e.g. "2025" or "2025 - 2026".
@@ -24,11 +25,11 @@ export const enterpriseSso = {
   // Repo commit history is a starting point, not the answer - confirm with the user.
   year: "",
   overview:
-    'A centralized Identity and Access Management (IAM) platform built to unify authentication and user provisioning across seven internal telecom and operations applications. It implements a custom OAuth 2.0 authorization server with PKCE (S256), RS256-signed JWTs, TOTP two-factor authentication, approval-gated domain access requests, and HMAC-signed cross-application user sync.',
+    "A centralized identity and access management platform for enterprise applications. It provides single sign-on, multi-factor authentication, approval-based provisioning and unified administration.",
   problem:
-    'Managing user access across multiple internal and external applications creates severe administrative bottlenecks. Manual approval workflows lead to inconsistent onboarding/offboarding, weak security enforcement, and fragmented infrastructure data, increasing both operational overhead and security vulnerabilities.',
+    "User access was managed separately in each internal application. Onboarding and offboarding were inconsistent, security policies varied between systems, and administrators had no consolidated view of access rights.",
   solution:
-    'Architected a centralized identity and access platform that eliminates manual access handling. The system provides secure, 2FA-fortified login and enforces strict role-based access control (RBAC). It introduces automated, approval-based access workflows, allowing administrators to seamlessly provision, synchronize, and monitor user access across connected external systems (such as CCMS, JobFinder, and Samsung) from a single administrative dashboard.',
+    "Architected an OAuth 2.0 identity provider that authenticates users across all connected applications. Access requests follow an approval workflow, and authorization changes propagate through HMAC-signed synchronization.",
   // Short display values for the case-study header. The long-form `role`
   // paragraph stays for the "What I built" section.
   roleTitle: "Backend Engineer",
@@ -42,10 +43,11 @@ export const enterpriseSso = {
     'Admin Governance & Analytics: Delivered a comprehensive React-based control panel utilizing Recharts and Material UI to provide real-time analytics, user activity tracking, and cross-domain access monitoring.',
   ],
   screenshots: [
-    '/images/sso-v2/screenshot-rocks (29).webp',
-    '/images/sso-v2/screenshot-rocks (30).webp',
-    '/images/sso-v2/screenshot-rocks (31).webp',
-    '/images/sso-v2/screenshot-rocks (32).webp',
-    '/images/sso-v2/screenshot-rocks (33).webp',
+    '/images/sso/v2/app-launcher.webp',
+    '/images/sso/v2/user-access.webp',
+    '/images/sso/v2/access-requests.webp',
+    '/images/sso/v2/dashboard.webp',
+    '/images/sso/v2/applications.webp',
+    '/images/sso/v2/site-access.webp',
   ],
 };

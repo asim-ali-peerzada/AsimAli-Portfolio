@@ -1,18 +1,19 @@
 # Asim Ali — Backend Engineer (PHP / Laravel)
 
-> Asim Ali is a Backend Engineer specializing in PHP and Laravel, from Punjab, Pakistan, with 3 years of professional experience building enterprise SaaS platforms, role- and graph-scoped access control, identity integrations, and stateful workflow systems. Available worldwide.
+> Asim Ali is a backend engineer from Punjab, Pakistan working in PHP and Laravel, with 3+ years of production experience in enterprise systems, identity, billing and workflow automation. Open to remote roles and contract work worldwide.
 
 ## About
-- Backend engineer specializing in PHP and Laravel, 3 years of professional experience
-- Expertise: PHP, Laravel, MySQL, Redis, REST APIs, OAuth 2.0, JWT, queues, React
-- Focus: Enterprise SaaS, role- and graph-scoped access control, stateful workflow systems
-- Currently: Backend Software Engineer at Surfiq Technologies (2024–present)
-- Previously: Independent Software Developer (2023–2024)
+- Backend engineer specializing in PHP, Laravel, MySQL, and MongoDB with 3+ years of production experience
+- Expertise: PHP, Laravel, MySQL, MongoDB, Redis, REST APIs, OAuth 2.0, JWT, Stripe seat billing, queues, React
+- Focus: Enterprise SaaS, role- and graph-scoped access control, event telemetry, and stateful workflow systems
+- Surfiq Technologies: Backend Engineer (PHP / Laravel), 2024–present
+- Independent & Contract Engineering: Backend & Full-Stack Developer, 2023–present
+- Education: Bachelor of Science in Computer Science, The Islamia University of Bahawalpur, Pakistan (2024)
 - Location: Hasilpur, Punjab, Pakistan (working globally)
 
-## Services
-- [Blog — Laravel & Backend Engineering Notes](https://asimali.is-a.dev/blog): Practical articles from production Laravel systems.
-- [How I Structure a Laravel Application for Long-Term Maintenance](https://asimali.is-a.dev/blog/laravel-application-structure): Service layers, model discipline, authorization as data, queues, state machines, and query hygiene.
+## Writing
+- [Blog — Laravel & Backend Engineering Notes](https://asimali.is-a.dev/blog/): Practical articles from production Laravel systems.
+- [How I Structure a Laravel Application for Long-Term Maintenance](https://asimali.is-a.dev/blog/laravel-application-structure/): Service layers, model discipline, authorization as data, queues, state machines, and query hygiene.
 
 ## Core Expertise
 - Laravel Backend Development — Enterprise APIs, modular domain architecture, RBAC, queue processing
@@ -27,15 +28,17 @@
 - Real-Time Systems — WebSocket integration with Pusher, event-driven architecture
 
 ## Projects
-- [Close-Out Package System](https://asimali.is-a.dev/projects/close-out-package-system): Telecom construction management with GPS/EXIF photo verification and approval gates
-- [Enterprise SSO](https://asimali.is-a.dev/projects/enterprise-single-sign-on): Centralized identity platform with JWT + TOTP 2FA + cross-domain token blacklisting
-- [CCMS — Enterprise CRM](https://asimali.is-a.dev/projects/ccms): 5-tier RBAC CRM with state-based lead routing, Laravel 11 + React + MySQL + Pusher
-- [Job Portal — Recruitment & Onboarding](https://asimali.is-a.dev/projects/job-portal): Recruitment platform with AuthCenter SSO sync, document-heavy onboarding, certification tracking and analytics - Laravel 11 + Blade/Tailwind + MySQL/Redis
-- [Genealogy SaaS](https://asimali.is-a.dev/projects/genealogy-saas-platform): Collaborative family history platform with NARA/OpenArch API + OCR + record matching
-- [AI Assistant Platform](https://asimali.is-a.dev/projects/ai-assistant-platform): AI automation platform with RAG engine, Laravel 12 + FastAPI + React 19 + Pinecone
-- [Zametrix](https://asimali.is-a.dev/projects/zametrix): 4-role property intelligence platform with admin verification + analytics + PDF reports
-- [Shipment Tracker & IMS](https://asimali.is-a.dev/projects/shipment-tracker): Automated logistics with IMAP email parsing + queue workers + item-level tracking
-- [Samsung Network Migration & Diagrams](https://asimali.is-a.dev/projects/samsung-migration): Telecom 4G-to-5G migration tooling - circuit-path regex extraction with confidence scoring, cascading auto-population with field provenance, 42-column virtualized grid, .NET print bridge to Brother label printers - Laravel 12 + React 19
+- [Close-Out Package (COP) System](https://asimali.is-a.dev/projects/close-out-package-system/): Telecom construction platform with resumable photo uploads, PDF packages from 300+ photos, GPS verification, scope-of-work reports with shareable site videos and project-scoped permissions
+- [B2B Email Outreach SaaS](https://asimali.is-a.dev/projects/outreach-telemetry-saas/): US contract work under NDA. Automated email sequences, bot-aware open and click tracking, team workspaces and Stripe seat billing in Laravel, MongoDB and Next.js
+- [Enterprise Unified SSO](https://asimali.is-a.dev/projects/enterprise-single-sign-on/): Custom OAuth 2.0 + PKCE identity provider with RS256 JWTs, TOTP 2FA, token blacklisting and HMAC-signed user sync across internal applications
+- [CCMS: Enterprise Sales & CRM](https://asimali.is-a.dev/projects/ccms/): Seven-level reporting hierarchy with territory permissions, cascading revenue targets and quote-to-PDF workflows
+- [Pinpoint](https://asimali.is-a.dev/projects/pinpoint/): Open-source Laravel package that finds N+1 queries and fails the build when a pull request adds one. Site: https://asim-ali-peerzada.github.io/pinpoint/ Source: https://github.com/asim-ali-peerzada/pinpoint
+- [Genealogy SaaS Platform](https://asimali.is-a.dev/projects/genealogy-saas-platform/): Shared family trees with branch-scoped permissions, NARA and OpenArch archive search, OCR and record matching
+- [Samsung Network Migration & Diagrams](https://asimali.is-a.dev/projects/samsung-migration/): 4G-to-5G migration tooling with confidence-scored circuit-path extraction, port mapping and a label-print bridge
+- [Shipment Tracker & IMS](https://asimali.is-a.dev/projects/shipment-tracker/): Telecom logistics that reads vendor emails into shipment records with a guarded nine-state lifecycle
+- [Recruitment & Onboarding Portal](https://asimali.is-a.dev/projects/job-portal/): Job publishing, a six-state applicant pipeline, document onboarding and HMAC-signed SSO sync
+- [Zametrix Real Estate Intelligence](https://asimali.is-a.dev/projects/zametrix/): Field surveys aggregated into weighted location scores, with moderation and PDF reports
+- [AI Assistant Platform](https://asimali.is-a.dev/projects/ai-assistant-platform/): Personal R&D. Laravel and FastAPI with workspace-scoped document search, voice, WhatsApp webhooks and human handoff
 
 ## Contact
 - Website: https://asimali.is-a.dev

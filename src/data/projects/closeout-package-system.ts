@@ -2,18 +2,21 @@ export const closeoutPackageSystem = {
   title: 'Close-Out Package (COP) System',
   badge: 'Production · Enterprise',
   description:
-    'Telecom construction management platform automating Verizon-format PDF deliverables, multi-stage photo workflows, GPS verification, and manager approval gates.',
+    'Telecom construction management platform automating carrier-format PDF deliverables, multi-stage photo workflows, GPS verification, and manager approval gates.',
   niche:
     'Telecom Infrastructure Construction & Automated Close-Out Package (COP) Generation',
-  image: '/images/cop/cover.png',
-  tags: ['Chunked Uploads', 'PDF Pagination', 'Scoped RBAC', 'Workflows'],
+  image: '/images/cop/cover.webp',
+  thumb: '/images/thumbs/close-out-package-system.webp',
+  tags: ['4-Phase Uploads', 'Deterministic PDF Layout', 'Project-Scoped RBAC', 'Governed Email Outbox'],
   // Full list shown as "Core capabilities" on the case-study header. `tags`
   // above is the short set used on the home-page project card.
   coreCapabilities: [
-    'Chunked Uploads',
-    'PDF Pagination',
-    'Scoped RBAC',
-    'Approval Workflows',
+    'Resumable uploads',
+    'PDF packages',
+    'Scope of work',
+    'SOW video sharing',
+    'Change orders',
+    'Customer review',
   ],
   slug: 'close-out-package-system',
   // Set the real year(s) before publishing, e.g. "2025" or "2025 - 2026".
@@ -21,11 +24,11 @@ export const closeoutPackageSystem = {
   // Repo commit history is a starting point, not the answer - confirm with the user.
   year: "",
   overview:
-    'An enterprise telecom construction platform for managing Verizon cell-site close-out documentation from field capture to customer delivery. It brings staged photo collection, GPS verification, manager approvals, document revisions, and automated PDF generation into a single workflow, replacing manual package assembly with a traceable, approval-driven process.',
+    "A telecom construction platform that manages cell-site documentation from initial field capture to the approved close-out package. It combines field data collection, supervisor review, automated PDF generation and controlled customer delivery.",
   problem:
-    'Telecom cell-site construction teams manually assembled hundreds of site photos and compliance checklists into client-specific PDFs. Disconnected field capture led to unverified photo locations, inconsistent document revisions, and prolonged approval delays before client submission.',
+    "Close-out evidence was distributed across photos, checklists, issue threads and email. Packages were assembled manually, with inconsistent results and no reliable way to confirm completeness before engineering review.",
   solution:
-    'Engineered the deterministic pagination engine that replaced browser-driven page breaks, the four-phase resumable media upload protocol, and the relationship-scoped policy layer governing what each role can see across the package lifecycle. Included queue isolation so a burst of PDF renders cannot starve application work.',
+    "Designed a template-driven workflow in which every photo, checklist and approval is captured once and validated against defined requirements. PDF rendering and video processing run on dedicated queues, isolating heavy workloads from active field users.",
   // Short display values for the case-study header. The long-form `role`
   // paragraph stays for the "What I built" section.
   roleTitle: "Backend Engineer",
@@ -57,5 +60,9 @@ export const closeoutPackageSystem = {
     '/images/cop-v2/screenshot-rocks (14).webp',
     '/images/cop-v2/screenshot-rocks (16).webp',
     '/images/cop-v2/screenshot-rocks (17).webp',
+    '/images/cop-video/site-videos.webp',
+    '/images/cop-video/share-link.webp',
+    '/images/cop-video/shared-watch-page.webp',
+    '/images/cop-video/issue-thread.webp',
   ],
 };
